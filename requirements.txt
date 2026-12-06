@@ -1,0 +1,6 @@
+anthropic>=1.0,<2
+aiogram>=3.13,<4
+aiohttp>=3.9
+tzdata
+pillow
+google-genai>=1.20

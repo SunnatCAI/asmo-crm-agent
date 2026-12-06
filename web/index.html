@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASMO do'kon</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-secondary-bg-color, #f3f2f8);
+    --card: var(--tg-theme-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1c1b22);
+    --hint: var(--tg-theme-hint-color, #8b8a96);
+    --line: color-mix(in srgb, var(--hint) 22%, transparent);
+    --purple: #7b2ff7;
+    --pink: #f0287a;
+    --blue: #1ea7ff;
+    --yellow: #ffb300;
+    --grad: linear-gradient(135deg, var(--purple), var(--pink));
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  input, textarea { font: inherit; color: var(--text); }
+  [hidden] { display: none !important; }
+
+  /* Bosh qism */
+  .hero { margin: 10px 12px 0; border-radius: 22px; background: #fff; padding: 10px 14px 6px;
+    box-shadow: 0 6px 24px rgba(123, 47, 247, .12); text-align: center; }
+  .hero img { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 12px 8px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px;
+    padding: 0 12px; height: 44px; border: 1.5px solid transparent; transition: border-color .15s; }
+  .search:focus-within { border-color: var(--purple); }
+  .search input { flex: 1; border: 0; outline: 0; background: transparent; height: 100%; min-width: 0; }
+  .search svg { flex: none; color: var(--hint); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--card); font-weight: 600;
+    font-size: 14px; white-space: nowrap; }
+  .chip.on { background: var(--grad); color: #fff; }
+
+  /* Mahsulotlar */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 12px 16px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .card .ph { aspect-ratio: 1 / 1; background: #fff; position: relative; }
+  .card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .price { font-weight: 800; font-size: 16px; }
+  .price.deal { font-size: 13px; color: var(--purple); font-weight: 700; }
+  .name { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 2.7em; }
+  .card .act { margin-top: auto; padding-top: 4px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 38px;
+    border-radius: 12px; background: var(--grad); color: #fff; font-weight: 700; font-size: 14px; }
+  .btn:active { transform: scale(.98); }
+  .btn.big { height: 52px; border-radius: 16px; font-size: 16px; }
+  .btn[disabled] { opacity: .55; }
+  .step { display: flex; align-items: center; justify-content: space-between; height: 38px; border-radius: 12px;
+    background: color-mix(in srgb, var(--purple) 12%, transparent); }
+  .step button { width: 40px; height: 38px; font-size: 20px; font-weight: 700; color: var(--purple); }
+  .step span { font-weight: 800; }
+  .empty { text-align: center; color: var(--hint); padding: 48px 24px; }
+  .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+  .skel { background: linear-gradient(90deg, var(--card) 0%, color-mix(in srgb, var(--hint) 12%, var(--card)) 50%, var(--card) 100%);
+    background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: var(--radius); aspect-ratio: 3 / 4.3; }
+  @keyframes sk { to { background-position: -200% 0; } }
+
+  /* Pastki savatcha paneli */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
+  .bar .btn { justify-content: space-between; padding: 0 18px; }
+  .badge { background: #fff; color: var(--purple); border-radius: 999px; min-width: 24px; height: 24px; padding: 0 7px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+
+  /* Mahsulot oynasi */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; animation: fade .15s; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card); border-radius: 22px 22px 0 0;
+    max-height: 92vh; overflow-y: auto; animation: up .2s ease-out; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto; }
+  .sheet .big { background: #fff; }
+  .sheet .big img { width: 100%; max-height: 56vh; object-fit: contain; display: block; }
+  .sheet .info { padding: 14px 16px 6px; }
+  .sheet h2 { font-size: 19px; margin: 6px 0 8px; }
+  .sheet .note { color: var(--hint); white-space: pre-line; margin: 0 0 10px; }
+  .sheet .actions { padding: 6px 16px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: .3px; }
+  .close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.45);
+    color: #fff; font-size: 20px; line-height: 34px; }
+
+  /* Savatcha */
+  .page-h { display: flex; align-items: center; gap: 8px; padding: 14px 12px 4px; }
+  .page-h h1 { font-size: 22px; margin: 0; }
+  .page-h .back { width: 36px; height: 36px; border-radius: 50%; background: var(--card); font-size: 20px; }
+  .box { background: var(--card); border-radius: var(--radius); margin: 10px 12px; padding: 4px 14px; }
+  .row { display: flex; gap: 12px; padding: 12px 0; align-items: center; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #fff; flex: none; }
+  .row .mid { flex: 1; min-width: 0; }
+  .row .mid .name { min-height: 0; }
+  .row .sum { font-weight: 800; margin-top: 4px; }
+  .row .step { width: 112px; flex: none; }
+  .tot { display: flex; justify-content: space-between; padding: 12px 0; font-weight: 800; font-size: 17px; }
+  .muted { color: var(--hint); font-size: 13px; }
+  .box h3 { font-size: 16px; margin: 12px 0 6px; }
+  .field { display: block; margin: 8px 0 12px; }
+  .field span { display: block; font-size: 13px; color: var(--hint); margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px;
+    background: var(--bg); outline: 0; }
+  .field input:focus, .field textarea:focus { border-color: var(--purple); }
+  .phone { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .phone:focus-within { border-color: var(--purple); }
+  .phone b { padding-left: 12px; }
+  .phone input { border: 0 !important; background: transparent !important; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .seg button { height: 40px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--card); color: var(--purple); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .err { color: #e5484d; font-size: 14px; margin: 4px 0 8px; }
+
+  /* Katalog raqami (№001) */
+  .num { position: absolute; top: 6px; left: 6px; background: rgba(28,27,34,.72); color: #fff; font-size: 11.5px;
+    font-weight: 800; border-radius: 8px; padding: 2px 7px; letter-spacing: .3px; }
+
+  /* AI yordamchi */
+  .ai-open { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 14px;
+    border-radius: 14px; background: var(--grad); color: #fff; text-align: left; }
+  .ai-open b { display: block; font-size: 15px; }
+  .ai-open small { opacity: .9; font-size: 12.5px; }
+  .ai-open .ic { font-size: 26px; flex: none; }
+  #ai { display: flex; flex-direction: column; min-height: 100vh; }
+  #ai[hidden] { display: none !important; }
+  .msgs { flex: 1; padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.bot { background: var(--card); align-self: flex-start; border-bottom-left-radius: 6px; }
+  .msg.me { background: var(--purple); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
+  .msg.me img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; margin-bottom: 6px; }
+  .msg.wait { color: var(--hint); }
+  .msg.wait::after { content: "…"; animation: dots 1s steps(3) infinite; }
+  @keyframes dots { 0% { content: "."; } 50% { content: ".."; } 100% { content: "..."; } }
+  .ai-prods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-self: stretch; }
+  .tips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tips button { background: var(--card); border-radius: 999px; padding: 8px 12px; font-size: 13.5px; }
+  .composer { position: sticky; bottom: 0; display: flex; align-items: flex-end; gap: 8px;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px); }
+  .composer textarea { flex: 1; resize: none; border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 14px;
+    background: var(--card); outline: 0; max-height: 120px; min-height: 44px; }
+  .composer textarea:focus { border-color: var(--purple); }
+  .rbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--card); font-size: 20px;
+    display: flex; align-items: center; justify-content: center; }
+  .rbtn.send { background: var(--grad); color: #fff; }
+  .rbtn[disabled] { opacity: .5; }
+  .attach { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; }
+  .attach img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+  .attach button { color: #e5484d; font-weight: 700; }
+
+  /* Tayyor */
+  .done { text-align: center; padding: 56px 24px; }
+  .done .ok { width: 84px; height: 84px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 44px;
+    line-height: 84px; margin: 0 auto 18px; }
+  .done h1 { font-size: 22px; margin: 0 0 8px; }
+  .done p { color: var(--hint); margin: 0 0 24px; }
+</style>
+</head>
+<body>
+<div id="catalog">
+  <div class="hero"><img src="/shop/logo.webp" alt="ASMO — Bolalikka ijod bilan!" width="1600" height="900"></div>
+  <div style="padding:0 12px"><button class="ai-open" id="aiOpen"><span class="ic">🤖</span>
+    <span><b>AI yordamchi</b><small>Rasm yuboring, raqamini yoki ko'rinishini yozing: mahsulotni topib beradi</small></span></button></div>
+  <div class="top">
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Nomi yoki raqami (masalan 015)..." autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+</div>
+
+<div id="cart" hidden>
+  <div class="page-h"><button class="back" data-back aria-label="Orqaga">‹</button><h1>Savatcha</h1></div>
+  <div class="box" id="lines"></div>
+  <div class="box">
+    <h3>Buyurtma ma'lumotlari</h3>
+    <label class="field"><span>Ismingiz</span><input id="ism" autocomplete="name" placeholder="Ism Familiya" maxlength="80"></label>
+    <label class="field"><span>Telefon raqamingiz</span>
+      <div class="phone"><b>+998</b><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="90 123 45 67" maxlength="12"></div></label>
+    <span class="muted">Olish usuli</span>
+    <div class="seg" id="seg"><button data-v="dokon" class="on">🏪 Do'kondan</button><button data-v="pochta">📦 Pochta</button></div>
+    <label class="field" id="manzilF" hidden><span>Pochta manzili (viloyat, tuman, ko'cha)</span><textarea id="manzil" rows="2" maxlength="300"></textarea></label>
+    <label class="field"><span>Izoh (ixtiyoriy)</span><textarea id="izoh" rows="2" maxlength="500" placeholder="Masalan: rangi, o'lchami, qachonga kerak"></textarea></label>
+    <div class="err" id="err" hidden></div>
+  </div>
+</div>
+
+<div id="ai" hidden>
+  <div class="page-h"><button class="back" data-back aria-label="Orqaga">‹</button><h1>🤖 AI yordamchi</h1></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="attach" id="attach" hidden><img id="attachImg" alt=""><button id="attachDel">✕ olib tashlash</button></div>
+  <div class="composer">
+    <button class="rbtn" id="photoBtn" aria-label="Rasm yuborish">📷</button>
+    <input type="file" id="photoIn" accept="image/*" hidden>
+    <textarea id="aiText" rows="1" maxlength="1000" placeholder="Savolingizni yozing..."></textarea>
+    <button class="rbtn send" id="aiSend" aria-label="Yuborish">➤</button>
+  </div>
+</div>
+
+<div id="done" hidden>
+  <div class="done"><div class="ok">✓</div><h1>Buyurtmangiz qabul qilindi!</h1>
+    <p id="doneText">Menejerimiz tez orada siz bilan bog'lanadi.</p>
+    <button class="btn big" id="again">Do'konga qaytish</button></div>
+</div>
+
+<div class="bar" id="bar" hidden><button class="btn big" id="barBtn"></button></div>
+<div id="sheetWrap" hidden><div class="sheet-bg" data-closesheet></div><div class="sheet" id="sheet"></div></div>
+
+<script>
+(() => {
+  const tg = window.Telegram && Telegram.WebApp;
+  const inTg = !!(tg && tg.initData);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt = (n) => n.toLocaleString("ru-RU").replace(/ /g, " ") + " so'm";
+  const norm = (s) => String(s || "").toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
+  const img = (p, w) => `/api/rasm/${p.id}?w=${w}&v=${p.v}`;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const haptic = (t = "light") => { try { tg.HapticFeedback.impactOccurred(t); } catch {} };
+
+  let products = [], byId = {}, kat = "Hammasi", view = "catalog", yetkazish = "dokon", sending = false;
+  let cart = store.get("asmo_cart", {});   // {id: qty}
+
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("secondary_bg_color"); } catch {}
+    tg.BackButton.onClick(() => (!$("sheetWrap").hidden ? closeSheet() : go("catalog")));
+  }
+
+  // ---------- Ma'lumot ----------
+  async function load() {
+    $("grid").innerHTML = Array.from({length: 6}, () => '<div class="skel"></div>').join("");
+    try {
+      const r = await fetch("/api/katalog", {cache: "no-store"});
+      const d = await r.json();
+      products = d.products; byId = Object.fromEntries(products.map((p) => [p.id, p]));
+      for (const id of Object.keys(cart)) if (!byId[id]) delete cart[id];
+      saveCart();
+      renderChips(d.kategoriyalar); renderGrid(); renderBar();
+    } catch (e) {
+      $("grid").innerHTML = "";
+      showEmpty("Internet bilan muammo", "Ulanishni tekshirib, qayta urinib ko'ring.", true);
+    }
+  }
+
+  function showEmpty(title, text, retry) {
+    const el = $("empty"); el.hidden = false;
+    el.innerHTML = `<b>${esc(title)}</b>${esc(text)}` + (retry ? '<br><br><button class="btn" style="max-width:200px;margin:auto" id="retry">Qayta yuklash</button>' : "");
+    if (retry) $("retry").onclick = () => { el.hidden = true; load(); };
+  }
+
+  // ---------- Katalog ----------
+  function renderChips(kats) {
+    const all = ["Hammasi", ...kats];
+    $("chips").innerHTML = all.map((k) => `<button class="chip${k === kat ? " on" : ""}" data-kat="${esc(k)}">${esc(k)}</button>`).join("");
+    $("chips").hidden = kats.length < 2;
+  }
+
+  function visible() {
+    const q = norm($("q").value.trim());
+    return products.filter((p) => (kat === "Hammasi" || p.kategoriya === kat)
+      && (!q || (/^[№#]?\d+$/.test(q) ? p.raqam !== "" && +q.replace(/\D/g, "") === +p.raqam : norm(p.raqam + " " + p.name + " " + p.note).includes(q))));
+  }
+
+  function priceHtml(p) {
+    return p.price == null ? '<div class="price deal">Narxi kelishiladi</div>' : `<div class="price">${fmt(p.price)}</div>`;
+  }
+
+  function actHtml(p) {
+    const n = cart[p.id] || 0;
+    return n ? `<div class="step"><button data-dec="${p.id}" aria-label="Kamaytirish">−</button><span>${n}</span><button data-inc="${p.id}" aria-label="Ko'paytirish">+</button></div>`
+             : `<button class="btn" data-inc="${p.id}">Savatga</button>`;
+  }
+
+  function renderGrid() {
+    const list = visible();
+    $("grid").innerHTML = list.map((p) => `
+      <div class="card" data-open="${p.id}">
+        <div class="ph"><img loading="lazy" src="${img(p, 400)}" alt="${esc(p.name)}">${p.raqam ? `<span class="num">№${esc(p.raqam)}</span>` : ""}</div>
+        <div class="body">${priceHtml(p)}<div class="name">${esc(p.name)}</div>
+          <div class="act" data-act="${p.id}">${actHtml(p)}</div></div>
+      </div>`).join("");
+    const e = $("empty");
+    if (!products.length) showEmpty("Hozircha mahsulot yo'q", "Tez orada yangi mahsulotlar qo'shiladi 😊");
+    else if (!list.length) showEmpty("Hech narsa topilmadi", "Boshqa so'z bilan qidirib ko'ring.");
+    else e.hidden = true;
+  }
+
+  // ---------- Savatcha ----------
+  function saveCart() { store.set("asmo_cart", cart); }
+  function count() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+  function totals() {
+    let sum = 0, deal = false;
+    for (const [id, n] of Object.entries(cart)) { const p = byId[id]; if (!p) continue; p.price == null ? deal = true : sum += p.price * n; }
+    return {sum, deal};
+  }
+
+  function change(id, d) {
+    const n = Math.max(0, Math.min(999, (cart[id] || 0) + d));
+    if (n) cart[id] = n; else delete cart[id];
+    saveCart(); haptic(d > 0 ? "light" : "soft");
+    document.querySelectorAll(`[data-act="${id}"]`).forEach((a) => { a.innerHTML = actHtml(byId[id]); });
+    const s = $("sact"); if (s && s.dataset.id == id) s.innerHTML = sheetAct(byId[id]);
+    if (view === "cart") { if (!count()) go("catalog"); else renderCart(); }
+    renderBar();
+  }
+
+  function renderBar() {
+    const n = count(), {sum, deal} = totals();
+    if (view === "done" || view === "ai" || (view === "catalog" && !n)) { $("bar").hidden = true; return; }
+    $("bar").hidden = false;
+    if (view === "catalog") {
+      $("barBtn").innerHTML = `<span>🛒 Savatcha <span class="badge">${n}</span></span><span>${sum ? fmt(sum) : ""}${deal ? (sum ? " +" : "kelishiladi") : ""}</span>`;
+    } else {
+      $("barBtn").innerHTML = sending ? "<span style='margin:auto'>Yuborilmoqda...</span>"
+        : `<span>Buyurtma berish</span><span>${sum ? fmt(sum) : ""}${deal ? (sum ? " +" : "kelishiladi") : ""}</span>`;
+    }
+    $("barBtn").disabled = sending;
+  }
+
+  function renderCart() {
+    const ids = Object.keys(cart).filter((id) => byId[id]);
+    const {sum, deal} = totals();
+    $("lines").innerHTML = ids.map((id) => { const p = byId[id], n = cart[id]; return `
+      <div class="row"><img src="${img(p, 400)}" alt="">
+        <div class="mid"><div class="name">${esc(p.name)}</div>
+          <div class="sum">${p.price == null ? '<span class="price deal">Narxi kelishiladi</span>' : fmt(p.price * n)}</div></div>
+        <div class="step"><button data-dec="${p.id}">−</button><span>${n}</span><button data-inc="${p.id}">+</button></div>
+      </div>`; }).join("") + `<div class="tot" style="border-top:1px solid var(--line)"><span>Jami</span><span>${fmt(sum)}</span></div>`
+      + (deal ? '<p class="muted" style="margin:-6px 0 12px">Ba\'zi mahsulotlar narxi kelishiladi: menejer aniq summani aytadi.</p>' : "");
+  }
+
+  // ---------- Mahsulot oynasi ----------
+  function sheetAct(p) {
+    const n = cart[p.id] || 0;
+    return n ? `<div class="step" style="height:52px"><button data-dec="${p.id}" style="height:52px;width:56px">−</button><span>${n} ta savatchada</span><button data-inc="${p.id}" style="height:52px;width:56px">+</button></div>`
+             : `<button class="btn big" data-inc="${p.id}">Savatga qo'shish</button>`;
+  }
+
+  function openSheet(id) {
+    const p = byId[id]; if (!p) return;
+    $("sheet").innerHTML = `<div style="position:relative"><div class="big"><img src="${img(p, 900)}" alt="${esc(p.name)}"></div>
+        <button class="close" data-closesheet aria-label="Yopish">×</button></div>
+      <div class="info"><span class="tag">${p.raqam ? "№" + esc(p.raqam) + " · " : ""}${esc(p.kategoriya)}</span><h2>${esc(p.name)}</h2>${priceHtml(p)}
+        ${p.note ? `<p class="note" style="margin-top:8px">${esc(p.note)}</p>` : ""}</div>
+      <div class="actions" id="sact" data-id="${p.id}">${sheetAct(p)}</div>`;
+    $("sheetWrap").hidden = false; $("bar").hidden = true;
+    if (tg) tg.BackButton.show();
+  }
+  function closeSheet() {
+    if ($("sheetWrap").hidden) return;
+    $("sheetWrap").hidden = true; renderBar();
+    if (tg && view === "catalog") tg.BackButton.hide();
+  }
+
+  // ---------- Sahifalar ----------
+  function go(v) {
+    view = v; closeSheet();
+    for (const id of ["catalog", "cart", "done", "ai"]) $(id).hidden = id !== v;
+    if (v === "cart") renderCart();
+    if (v === "catalog") renderGrid();
+    if (tg) (v === "cart" || v === "ai") ? tg.BackButton.show() : tg.BackButton.hide();
+    document.body.style.paddingBottom = v === "ai" ? "0" : "";
+    if (v === "ai") renderChat();
+    renderBar(); window.scrollTo(0, v === "ai" ? document.body.scrollHeight : 0);
+  }
+
+  async function submit() {
+    const err = $("err"); err.hidden = true;
+    const fail = (m) => { err.textContent = m; err.hidden = false; err.scrollIntoView({block: "center", behavior: "smooth"}); try { tg.HapticFeedback.notificationOccurred("error"); } catch {} };
+    const ism = $("ism").value.trim(), tel = $("tel").value.replace(/\D/g, "").replace(/^998(?=\d{9}$)/, "");
+    if (!ism) return fail("Ismingizni yozing.");
+    if (tel.length !== 9) return fail("Telefon raqamini to'liq yozing, masalan 90 123 45 67.");
+    if (yetkazish === "pochta" && !$("manzil").value.trim()) return fail("Pochta manzilini yozing.");
+    if (!inTg) return fail("Buyurtma berish uchun do'konni Telegram ichida, bot orqali oching.");
+    store.set("asmo_me", {ism, tel});
+    sending = true; renderBar();
+    try {
+      const r = await fetch("/api/buyurtma", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({initData: tg.initData, ism, telefon: tel, yetkazish, manzil: $("manzil").value.trim(),
+          izoh: $("izoh").value.trim(), items: Object.entries(cart).map(([id, qty]) => ({id: +id, qty}))})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || "Xatolik yuz berdi. Qayta urinib ko'ring.");
+      cart = {}; saveCart(); $("izoh").value = "";
+      $("doneText").textContent = `Buyurtma raqami: №${d.order}. Menejerimiz tez orada siz bilan bog'lanib, buyurtmani tasdiqlaydi. Tafsilotlar botga yuborildi.`;
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch {}
+      go("done");
+    } catch (e) { fail(e.message); }
+    finally { sending = false; renderBar(); }
+  }
+
+  // ---------- Hodisalar ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-inc],[data-dec],[data-open],[data-kat],[data-closesheet],[data-back],#barBtn,#again,#seg button");
+    if (!t) return;
+    if (t.dataset.inc) { e.stopPropagation(); return change(t.dataset.inc, 1); }
+    if (t.dataset.dec) { e.stopPropagation(); return change(t.dataset.dec, -1); }
+    if (t.dataset.open) return e.target.closest(".act") ? undefined : openSheet(t.dataset.open);
+    if (t.dataset.kat) { kat = t.dataset.kat; document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === t)); return renderGrid(); }
+    if (t.hasAttribute("data-closesheet")) return closeSheet();
+    if (t.hasAttribute("data-back")) return go("catalog");
+    if (t.id === "barBtn") return view === "catalog" ? go("cart") : submit();
+    if (t.id === "again") return go("catalog");
+    if (t.closest("#seg")) {
+      yetkazish = t.dataset.v; document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("on", b === t));
+      $("manzilF").hidden = yetkazish !== "pochta";
+    }
+  });
+  $("q").addEventListener("input", renderGrid);
+
+  // ---------- AI yordamchi ----------
+  let chat = store.get("asmo_ai", []);   // [{me: bool, text, img?: bool, ids?: [productId]}]
+  let aiImage = "", aiBusy = false;
+  const TIPS = ["Pingvinli yog'och soat bormi?", "3 yoshli bolaga nima tavsiya qilasiz?", "015 nechpul?"];
+
+  function cardHtml(p) {
+    return `<div class="card" data-open="${p.id}">
+        <div class="ph"><img loading="lazy" src="${img(p, 400)}" alt="${esc(p.name)}">${p.raqam ? `<span class="num">№${esc(p.raqam)}</span>` : ""}</div>
+        <div class="body">${priceHtml(p)}<div class="name">${esc(p.name)}</div>
+          <div class="act" data-act="${p.id}">${actHtml(p)}</div></div></div>`;
+  }
+
+  function msgHtml(m) {
+    if (m.me) return `<div class="msg me">${m.img ? "📷 Rasm\n" : ""}${esc(m.text)}</div>`;
+    const prods = (m.ids || []).map((id) => byId[id]).filter(Boolean);
+    return `<div class="msg bot">${esc(m.text)}</div>` + (prods.length ? `<div class="ai-prods">${prods.map(cardHtml).join("")}</div>` : "");
+  }
+
+  function renderChat(pendingImg) {
+    const hello = {me: false, text: "Assalomu alaykum! 😊 Qanday mahsulot kerak? Nomini, raqamini (masalan 015) yoki qanday ko'rinishini yozing, yoki 📷 rasm yuboring: katalogdan topib beraman."};
+    let html = [hello, ...chat].map(msgHtml).join("");
+    if (pendingImg) html = html.replace(/📷 Rasm\n(?![\s\S]*📷 Rasm\n)/, `<img src="${pendingImg}" alt="">`);
+    if (!chat.length) html += `<div class="tips">${TIPS.map((t) => `<button data-tip="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+    if (aiBusy) html += '<div class="msg bot wait">Qidiryapman</div>';
+    $("msgs").innerHTML = html;
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function saveChat() { chat = chat.slice(-30); store.set("asmo_ai", chat); }
+
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+      const k = Math.min(1, 1280 / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.85);
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function setAttach(dataUrl) {
+    aiImage = dataUrl || "";
+    $("attach").hidden = !aiImage;
+    if (aiImage) $("attachImg").src = aiImage;
+  }
+
+  async function aiSend(textArg) {
+    if (aiBusy) return;
+    const text = (textArg ?? $("aiText").value).trim();
+    if (!text && !aiImage) return;
+    if (!inTg) { chat.push({me: false, text: "AI yordamchi faqat Telegram ichida ishlaydi: do'konni bot orqali oching."}); return renderChat(); }
+    const sentImg = aiImage;
+    chat.push({me: true, text, img: !!sentImg}); saveChat();
+    $("aiText").value = ""; setAttach(""); aiBusy = true; $("aiSend").disabled = true; renderChat(sentImg); haptic();
+    try {
+      const r = await fetch("/api/ai", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({initData: tg.initData, text, image: sentImg})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || "Xatolik yuz berdi. Qayta urinib ko'ring.");
+      for (const p of d.products || []) { if (!byId[p.id]) products.push(p); byId[p.id] = p; }
+      chat.push({me: false, text: d.answer, ids: (d.products || []).map((p) => p.id)});
+    } catch (e) {
+      chat.push({me: false, text: "⚠️ " + e.message});
+    } finally {
+      aiBusy = false; $("aiSend").disabled = false; saveChat(); renderChat();
+    }
+  }
+
+  $("aiOpen").onclick = () => go("ai");
+  $("aiSend").onclick = () => aiSend();
+  $("photoBtn").onclick = () => $("photoIn").click();
+  $("attachDel").onclick = () => setAttach("");
+  $("photoIn").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try { setAttach(await shrink(f)); } catch { chat.push({me: false, text: "⚠️ Rasmni ochib bo'lmadi, boshqa rasm tanlang."}); renderChat(); }
+  };
+  $("aiText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiSend(); } });
+  $("aiText").addEventListener("input", (e) => { const t = e.target; t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; });
+  $("msgs").addEventListener("click", (e) => { const b = e.target.closest("[data-tip]"); if (b) aiSend(b.dataset.tip); });
+
+  const me = store.get("asmo_me", null), u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  $("ism").value = me?.ism || (u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "");
+  $("tel").value = me?.tel || "";
+  load();
+})();
+</script>
+</body>
+</html>

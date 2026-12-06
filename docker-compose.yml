@@ -1,0 +1,53 @@
+name: crm-agent
+
+services:
+  agent:
+    build: .
+    env_file: .env
+    environment:
+      TWENTY_URL: http://server:3000   # Twenty konteyneriga ichki tarmoq orqali
+      BILIM_DIR: /app/bilim
+      DB_PATH: /data/agent.db
+    volumes:
+      - ./bilim:/app/bilim             # bilim bazasi: admin paneldan ham tahrirlanadi, bot darhol yangisini ishlatadi
+      - agent-data:/data
+    networks:
+      - twenty
+      - default
+    restart: always
+
+  # Kunlik zaxira: katalog + suhbatlar bazasi va katalog rasmlari -> D:\CRM AI Agent\backups (14 kun)
+  backup:
+    build: .
+    command: ["python", "-m", "bot.zaxira"]
+    environment:
+      DB_PATH: /data/agent.db
+      BACKUP_DIR: /backups
+      TZ: Asia/Tashkent
+    volumes:
+      - agent-data:/data
+      - ../backups:/backups
+    depends_on:
+      - agent
+    restart: always
+
+  # Ilova-do'kon (Telegram Mini App) va Instagram/Facebook webhook'lari uchun ochiq HTTPS manzil
+  # (Cloudflare bepul tunnel). Faqat agentning 8080 portini ochadi; Twenty CRM yopiq qoladi.
+  # Manzil har qayta ishga tushganda o'zgaradi: agent uni :2000/quicktunnel dan olib, bot menyusini yangilaydi.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://agent:8080
+    depends_on:
+      - agent
+    networks:
+      - default
+    restart: always
+
+networks:
+  default:
+  twenty:
+    name: twenty_default
+    external: true
+
+volumes:
+  agent-data:

@@ -1,0 +1,29 @@
+# Maxfiy kalitlar va tokenlar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Ma'lumotlar, zaxiralar, loglar
+*.db
+*.sqlite*
+*.log
+data/
+backups/
+
+# Eski nusxalar
+*.oldingi
+*.bak
+
+# OS/IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
