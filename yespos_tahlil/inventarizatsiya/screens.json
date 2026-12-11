@@ -1,0 +1,449 @@
+{
+  "video": "video.mp4",
+  "screens": [
+    {
+      "id": "ekran_001",
+      "time": "00m00s",
+      "screenshot": "frames/ekran_001_t00m00s.png",
+      "name": "Bosh oyna (Hisobotlar menyusi)",
+      "kind": "oyna",
+      "purpose": "app.yespos.uz ga ID, login, parol bilan kirilgach ochiladigan oyna; chap menyudan Ombor tanlanadi.",
+      "narration_summary": "Mavzu: YesPOS'da inventarizatsiya olish. Saytga o'z ID, login va parol bilan kiriladi, chap burchakdagi Ombor bo'limiga o'tiladi.",
+      "buttons": [
+        {
+          "nom": "Ombor",
+          "joyi": "chap menyu",
+          "vazifasi": "Ombor plitkalarini ochadi"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Chapda ko'k menyu (filial tanlagich, bo'limlar, versiya, balans), tepada yorliqlar, markazda plitkalar.",
+      "opens": [
+        "ekran_005 (Ombor)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Login",
+        "Chap menyu → Ombor"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (modul plitkalari)",
+      "todo": "O'zgartirish shart emas (oldingi videolarda ko'rib chiqilgan).",
+      "revisits": []
+    },
+    {
+      "id": "ekran_005",
+      "time": "00m29s",
+      "screenshot": "frames/ekran_005_t00m29s.png",
+      "name": "Ombor menyusi",
+      "kind": "oyna",
+      "purpose": "Ombor amallari plitkalari; «Inventarizatsiya» tanlanadi.",
+      "narration_summary": "Yuqoridagi Inventarizatsiya bo'limiga kiriladi.",
+      "buttons": [
+        {
+          "nom": "Inventarizatsiya",
+          "joyi": "markaz, 4-plitka",
+          "vazifasi": "inventarizatsiya hujjatlari ro'yxatini yangi yorliqda ochadi"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Plitkalar qatori: Tovarlarni qabul qilish, ..., Inventarizatsiya, ..., Qoldiqni to'g'rilash.",
+      "opens": [
+        "ekran_006"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Inventarizatsiya plitkasini bosish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: #countsBtn «Inventarizatsiya» modul kartasi",
+      "todo": "O'zgartirish shart emas.",
+      "revisits": []
+    },
+    {
+      "id": "ekran_006",
+      "time": "00m30s",
+      "screenshot": "frames/ekran_006_t00m30s.png",
+      "name": "Inventarizatsiya (hujjatlar ro'yxati)",
+      "kind": "oyna",
+      "purpose": "Barcha inventarizatsiya hujjatlarini ko'rish, qidirish va yangisini yaratish.",
+      "narration_summary": "O'ng yuqori burchakdagi «Yaratish» tugmasi bosiladi.",
+      "buttons": [
+        {
+          "nom": "Yaratish",
+          "joyi": "o'ng yuqori, qidiruv yonida",
+          "vazifasi": "Yangi inventarizatsiya hujjati modalini ochadi"
+        },
+        {
+          "nom": "...",
+          "joyi": "jadval ustida o'ngda",
+          "vazifasi": "qo'shimcha amallar (videoda ochilmadi: noma'lum)"
+        },
+        {
+          "nom": "Ko'rsatish / Yashirish",
+          "joyi": "jadval ustida o'ngda",
+          "vazifasi": "jadval ustunlarini yoqish/o'chirish"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Qidirish...",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": "butun kenglikda"
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Inventarizatsiya hujjatlari",
+          "ustunlar": [
+            "☐",
+            "№",
+            "ID",
+            "Ochilgan vaqti",
+            "Yopilgan vaqti (yoki «Yopilmagan»)",
+            "Filial",
+            "Xodim",
+            "Status (Yangi — to'q sariq / Tasdiqlandi! — yashil)",
+            "Eslatmalar"
+          ],
+          "amallar": [
+            "qatorni bosish — hujjatni ochish",
+            "belgilash katakchasi"
+          ]
+        }
+      ],
+      "layout": "Tepada qidiruv + Yaratish; jadval ustida «...» va «Ko'rsatish / Yashirish»; ostida jadval.",
+      "opens": [
+        "ekran_012 (Yaratish)",
+        "ekran_032 (qatorni bosish)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Yaratish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: countDocsPanel, showCountDocuments(); bot/warehouse_docs.py list()",
+      "todo": "Bajarildi: ro'yxatga «Xodim» ustuni qo'shildi (hujjatni yaratgan xodim, admin bo'lsa «Administrator»). Qoldi: ustunlarni ko'rsatish/yashirish (past ustuvorlik).",
+      "revisits": []
+    },
+    {
+      "id": "ekran_012",
+      "time": "00m51s",
+      "screenshot": "frames/ekran_012_t00m51s.png",
+      "name": "Yangi inventarizatsiya hujjati",
+      "kind": "modal",
+      "purpose": "Hujjat sarlavhasini to'ldirish: sana, filial, narx turi va qaysi bo'lim sanalayotgani.",
+      "narration_summary": "Filial tanlanadi. «Narx turi» ro'yxatidan narx turi (masalan, chakana) tanlanadi. «Eslatmalar»ga bugun qaysi bo'lim sanalayotgani yoziladi (Ichimliklar, Shirinliklar yoki butun do'kon), keyin Saqlash.",
+      "buttons": [
+        {
+          "nom": "Saqlash",
+          "joyi": "modal pastida, to'liq kenglik",
+          "vazifasi": "hujjatni yaratib tahrirlash oynasini ochadi"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Ochilgan vaqti",
+          "turi": "sana",
+          "majburiy": "ha",
+          "izoh": "bugungi sana avtomatik"
+        },
+        {
+          "nom": "Filial",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "joriy filial avtomatik"
+        },
+        {
+          "nom": "Narx turi",
+          "turi": "tanlov",
+          "majburiy": "noma'lum",
+          "izoh": "narx turlari ro'yxati: «Yespos 1-filial» (chakana), «Оптовая цена», «OPTOM NARX»; jadvaldagi summalar shu narx bilan hisoblanadi"
+        },
+        {
+          "nom": "Eslatmalar",
+          "turi": "matn (ko'p qatorli)",
+          "majburiy": "noma'lum",
+          "izoh": "masalan «Ichimliklar»"
+        }
+      ],
+      "tables": [],
+      "layout": "O'rtada kichik modal, sarlavha tepada, maydonlar ustma-ust, ko'k «Saqlash» pastda.",
+      "opens": [
+        "ekran_014 (Saqlash)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Filial tanlash",
+        "Narx turi tanlash",
+        "Eslatmalarga bo'lim nomini yozish",
+        "Saqlash"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: #newCountDoc → openCountDocument() (modal yo'q, «Izoh» maydoni forma ichida)",
+      "todo": "Bajarildi: «Yangi sanoq» → «Yangi inventarizatsiya hujjati» oynasi (Oçilgan vaqti, Kassa, Narx turi, Eslatma, Saqlaş). Narx turi hujjatga yoziladi.",
+      "revisits": []
+    },
+    {
+      "id": "ekran_017",
+      "time": "01m38s",
+      "screenshot": "frames/ekran_017_t01m38s.png",
+      "name": "#ID: Inventarizatsiya (tahrirlash, tovar qidirish)",
+      "kind": "oyna",
+      "purpose": "Sanalgan tovarlarni bittalab qo'shish: shtrix-kodni skanerlash yoki nomini yozib qidirish.",
+      "narration_summary": "Yuqoridagi qidiruv bosiladi; bo'limdagi tovarlar shtrix-kodi skaner bilan o'qitiladi yoki nomi yozib qidiriladi (masalan «koka»), chiqqan variant bosiladi. Ro'yxat bo'sh bo'lsa «404 Ro'yxat bo'sh» rasmi ko'rinadi.",
+      "buttons": [
+        {
+          "nom": "Keshlamaslik (katakcha)",
+          "joyi": "chap yuqori",
+          "vazifasi": "noma'lum (qidiruvni keshdan emas, serverdan olish bo'lishi mumkin)"
+        },
+        {
+          "nom": "Sonini so'rash (katakcha)",
+          "joyi": "qidiruv o'ngida",
+          "vazifasi": "yoqilsa tovar tanlanganda miqdor so'raladi; o'chiq bo'lsa 1 dona qo'shiladi"
+        },
+        {
+          "nom": "Tarozi belgisi",
+          "joyi": "yuqori o'ng",
+          "vazifasi": "noma'lum (tarozidan vazn olish bo'lishi mumkin)"
+        },
+        {
+          "nom": "...",
+          "joyi": "yuqori o'ng",
+          "vazifasi": "noma'lum"
+        },
+        {
+          "nom": "Saralash belgisi",
+          "joyi": "yuqori o'ng",
+          "vazifasi": "qatorlarni saralash (noma'lum)"
+        },
+        {
+          "nom": "Saqlash",
+          "joyi": "eng o'ng yuqori, ko'k",
+          "vazifasi": "hujjatni saqlab ro'yxatga qaytadi"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Qidirish...",
+          "turi": "qidiruv (ochiluvchi ro'yxat)",
+          "majburiy": "yo'q",
+          "izoh": "variantlarda nom va «Artikul: 10374»; bo'sh bosilganda «Qidirish uchun yozing...»"
+        }
+      ],
+      "tables": [],
+      "layout": "Bir qatorda: Keshlamaslik, keng qidiruv, Sonini so'rash, 3 ta belgi-tugma, Saqlash. Ostida jadval yoki bo'sh holat rasmi.",
+      "opens": [
+        "ekran_027"
+      ],
+      "hotkeys": [
+        "skaner (shtrix-kod)",
+        "Enter (noma'lum)"
+      ],
+      "workflow": [
+        "Qidiruvga nom yozish yoki shtrix-kod skanerlash",
+        "Variantni tanlash → qator qo'shiladi, Haqiqatda miqdori = 1"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: #countDocProduct + #countDocAdd (datalist), #countDocBulk",
+      "todo": "Bajarildi: skanerlangan tovar 1 dona bilan jadval tepasiga chiqadi, qayta skanerlansa +1; «Sonini sörash» yoqilsa miqdor maydoniga fokus, Enter bilan skanerga qaytadi. Qoldi: Keshlamaslik/tarozi/saralash tugmalari (videoda vazifasi noma'lum).",
+      "revisits": []
+    },
+    {
+      "id": "ekran_027",
+      "time": "02m24s",
+      "screenshot": "frames/ekran_027_t02m24s.png",
+      "name": "#ID: Inventarizatsiya (sanoq jadvali)",
+      "kind": "oyna",
+      "purpose": "Har tovar uchun haqiqatda sanalgan miqdorni yozish, farqni darhol ko'rish.",
+      "narration_summary": "Coca cola dasturda 53, sanab chiqilganda 52 — 52 yoziladi, farq −1, ya'ni zarar summasi ko'rinadi. Dinay: dasturda 42, sanoqda 40. Bliss: 30 va 30. Hammasi kiritilgach Saqlash bosiladi.",
+      "buttons": [
+        {
+          "nom": "Savat (o'chirish)",
+          "joyi": "Amallar ustuni",
+          "vazifasi": "qatorni hujjatdan olib tashlaydi"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Haqiqatda miqdori",
+          "turi": "raqam",
+          "majburiy": "ha",
+          "izoh": "har qatorda tahrirlanadigan katak"
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Sanoq qatorlari",
+          "ustunlar": [
+            "№",
+            "Kod",
+            "Nomi",
+            "Dasturdagi miqdori",
+            "Dasturdagi summasi",
+            "Haqiqatda miqdori",
+            "Haqiqatda summasi",
+            "Farq miqdori (qizil)",
+            "Farq summasi (qizil)",
+            "Amallar"
+          ],
+          "amallar": [
+            "miqdorni tahrirlash",
+            "o'chirish"
+          ],
+          "jami_qator": "Dasturdagi summasi, Haqiqatda summasi, Farq summasi jami"
+        }
+      ],
+      "layout": "Ustun guruhlari rang bilan ajratilgan: Dasturdagi — ko'kish, Haqiqatda — oq, Farq — pushti. Summalar tanlangan narx turi bo'yicha (53 × 4 500 = 238 500).",
+      "opens": [
+        "ekran_030 (Saqlash)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Har qatorga sanalgan sonni yozish",
+        "Saqlash"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: showCountLines(), showCountFoot(); jadval sarlavhasi countDocForm",
+      "todo": "Bajarildi: jadval «Hisobda / Haqiqatda / Farq» guruhlari bilan (har birida Miqdor, Tannarx, Summa), summalar narx turi bo'yicha, guruhlar fon rangi bilan ajratilgan, jami qator.",
+      "revisits": []
+    },
+    {
+      "id": "ekran_030",
+      "time": "02m50s",
+      "screenshot": "frames/ekran_030_t02m50s.png",
+      "name": "Inventarizatsiya ro'yxati (saqlangandan keyin)",
+      "kind": "oyna",
+      "purpose": "Saqlangan hujjat ro'yxatning boshida «Yangi» holatida turadi.",
+      "narration_summary": "Saqlash bosilgach «tovarlar qo'shildi» degan xabar chiqadi. Yangi hujjat (ID 247) yaratildi, statusi «Yangi», eslatmasi «Ichimliklar». Uni bosib ochamiz.",
+      "buttons": [],
+      "fields": [],
+      "tables": [],
+      "layout": "ekran_006 bilan bir xil.",
+      "opens": [
+        "ekran_032 (qatorni bosish)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Yangi hujjat qatorini bosish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: countDocForm.onsubmit → loadCountDocuments(), notice()",
+      "todo": "O'zgartirish shart emas.",
+      "revisits": []
+    },
+    {
+      "id": "ekran_032",
+      "time": "03m09s",
+      "screenshot": "frames/ekran_032_t03m09s.png",
+      "name": "#ID: Inv. haqida (hujjat kartasi)",
+      "kind": "oyna",
+      "purpose": "Saqlangan hujjatni ko'rish, davom ettirish yoki tasdiqlash.",
+      "narration_summary": "Agar sanoq tugamagan bo'lsa (vaqt tugadi, ish chiqib qoldi) hujjat saqlanib turadi; davom ettirish uchun «Tovar qo'shish» bosiladi. Tugagan bo'lsa «Tasdiqlash». Diqqat: tasdiqlangan hujjatni qaytarib, o'chirib yoki tahrirlab bo'lmaydi — shuning uchun e'tibor bilan tasdiqlash kerak.",
+      "buttons": [
+        {
+          "nom": "Tasdiqlash",
+          "joyi": "qidiruv o'ngida, ko'k, ✓ belgili",
+          "vazifasi": "qoldiqlarni haqiqatdagi miqdorga o'zgartiradi, status Tasdiqlandi!"
+        },
+        {
+          "nom": "Tovar qo'shish",
+          "joyi": "eng o'ng, ko'k, + belgili",
+          "vazifasi": "tahrirlash oynasiga qaytib sanoqni davom ettiradi"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Qidirish...",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": "qatorlar ichidan"
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Hujjat qatorlari",
+          "ustunlar": [
+            "№",
+            "Kod",
+            "Nomi (? rasm belgisi bilan)",
+            "Dastur bo'yicha: Miqdori, Tannarxi, Summa",
+            "Haqiqatda: Miqdori, Tannarxi, Summa",
+            "Farq: Miqdori, ... (gorizontal aylantiriladi)"
+          ],
+          "amallar": [],
+          "jami_qator": "ko'k fonli jami qator: tannarx va summa jamlari"
+        }
+      ],
+      "layout": "Tepada 2×4 ma'lumot kartalari: ID, Ochilgan vaqti, Yopilgan vaqti, Filial / Toifa, Xodim, Status, Eslatmalar. Keyin qidiruv + 2 tugma, ostida ikki qavatli sarlavhali jadval.",
+      "opens": [
+        "ekran_017 (Tovar qo'shish)",
+        "ekran_036 (Tasdiqlash)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Tekshirish",
+        "Tasdiqlash yoki Tovar qo'shish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: showCountCards(), #countDocConfirm; qoralama qayta ochilib tahrirlanadi (bor)",
+      "todo": "Bajarildi: kartalarga «Xodim» va «Narx turi», tasdiqlash so'roviga «qayta tahrirlab ham, öçirib ham bölmaydi» ogohlantirishi; ko'rish rejimida ham guruhli jadval.",
+      "revisits": []
+    },
+    {
+      "id": "ekran_036",
+      "time": "03m49s",
+      "screenshot": "frames/ekran_036_t03m49s.png",
+      "name": "Inv. haqida (tasdiqlangandan keyin)",
+      "kind": "xabar",
+      "purpose": "Tasdiqlangan hujjat: «Tasdiqlandi!» xabari, Yopilgan vaqti to'ldi, «Eksport» tugmasi paydo bo'ldi.",
+      "narration_summary": "Tasdiqlash bosilgach Coca-Cola, Dinay, Bliss miqdorlari haqiqatdagi miqdorga o'zgardi. Inventarizatsiya shu tartibda olinadi.",
+      "buttons": [
+        {
+          "nom": "Eksport",
+          "joyi": "o'ng, qidiruv yonida",
+          "vazifasi": "hujjatni faylga yuklab oladi (format noma'lum, Excel bo'lishi mumkin)"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "O'ng pastda yashil toast «Tasdiqlandi!». Tasdiqlash va Tovar qo'shish o'rnida Eksport.",
+      "opens": [
+        "ekran_038"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Tasdiqlash → toast",
+        "Eksport (ixtiyoriy)"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: countDocConfirm (notice «Tasdiqlandi!»), #countDocExport (CSV)",
+      "todo": "Bajarildi: CSV eksport yangi ustunlar bilan. Qoldi: Excel (.xlsx) formati (past ustuvorlik).",
+      "revisits": []
+    },
+    {
+      "id": "ekran_038",
+      "time": "04m06s",
+      "screenshot": "frames/ekran_038_t04m06s.png",
+      "name": "Inventarizatsiya ro'yxati (yakun)",
+      "kind": "oyna",
+      "purpose": "Hujjat 247 endi «Tasdiqlandi!» holatida, yopilgan vaqti bilan.",
+      "narration_summary": "",
+      "buttons": [],
+      "fields": [],
+      "tables": [],
+      "layout": "ekran_006 bilan bir xil.",
+      "opens": [],
+      "hotkeys": [],
+      "workflow": [],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html: showCountDocuments()",
+      "todo": "O'zgartirish shart emas.",
+      "revisits": []
+    }
+  ]
+}

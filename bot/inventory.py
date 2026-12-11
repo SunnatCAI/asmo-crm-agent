@@ -478,10 +478,29 @@ class Inventory:
         movements = []
         for mid, delta, ts, key, reason, previous, actual, register, cost in rows:
             parts = key.split(":")
+            document = parts[2] if len(parts) >= 4 and parts[1] == "doc" else None
+            # YesPOS «Tovar tarixi»: «Hujjat» ustuni. Chek, qaytarish va boshqa amallarning o'z raqami bor.
+            ref = document or (parts[1] if len(parts) >= 2 and parts[0] != "initial" else None)
             movements.append(dict(id=mid, delta=delta, created_at=ts, type=parts[0], reason=reason,
                                   before=previous, actual=actual, register=register, cost=cost,
-                                  document=parts[2] if len(parts) >= 4 and parts[1] == "doc" else None))
+                                  document=document, ref=ref, price=self._price_at(pid, key, ts)))
         return movements
+
+    def _price_at(self, pid: int, key: str, ts: int) -> int | None:
+        """Harakat paytidagi sotuv narxi: sotuvda chekdagi narx, boshqalarida o'sha kungi chakana narx."""
+        kind, _, request_id = key.partition(":")
+        if kind == "sale":
+            row = self.db.execute("SELECT receipt FROM register_receipts WHERE request_id=?", (request_id,)).fetchone()
+            if row:
+                for item in json.loads(row[0]).get("items", []):
+                    if item.get("id") == pid and item.get("price") is not None:
+                        return item["price"]
+        later = self.db.execute("SELECT previous_price FROM catalog_price_changes WHERE product_id=? AND created_at>? "
+                                "ORDER BY id LIMIT 1", (pid, ts)).fetchone()
+        if later:
+            return later[0]
+        row = self.db.execute("SELECT price FROM products WHERE id=?", (pid,)).fetchone()
+        return row[0] if row else None
 
     def lookup(self, code: str) -> dict | None:
         if code.startswith("ASMO-POS:"):

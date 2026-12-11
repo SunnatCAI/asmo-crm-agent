@@ -36,6 +36,109 @@ class YesposTest(unittest.TestCase):
     def stock_of(self, pid):
         return self.inv.product(self.store.catalog.get(pid))
 
+    def test_product_history_price_and_document(self):
+        """YesPOS «Tovar tarixi»: har harakatda hujjat raqami va o'sha paytdagi sotuv narxi."""
+        pid = self.product("Pepsi", price=5000, qty=10, cost=4000)
+        sale_id = uuid4().hex
+        self.inv.sell(1, sale_id, [{"id": pid, "qty": 2, "price": 5000}], {"cash": 10000})
+        self.store.db.execute("UPDATE inventory_movements SET created_at=created_at-10 WHERE product_id=?", (pid,))
+        self.store.db.execute("UPDATE products SET price=6000 WHERE id=?", (pid,))
+        self.store.db.commit()
+        sale, initial = self.inv.movement_history(pid)
+        self.assertEqual((sale["type"], sale["ref"], sale["price"], sale["before"], sale["actual"], sale["delta"]),
+                         ("sale", sale_id, 5000, 10, 8, -2))
+        self.assertEqual((initial["type"], initial["ref"], initial["price"]), ("initial", None, 5000))
+        self.inv.receive(pid, 5, "kirim-1", 1, 4500)
+        self.assertEqual(self.inv.movement_history(pid)[0]["price"], 6000)
+
+    def test_uncounted_products_document(self):
+        """YesPOS «Sanalmagan tovarlar»: tasdiqlangan sanoqlarga kirmagan, qoldig'i bor tovarlar Fakt = 0 bilan."""
+        a, b, c = self.product("A", qty=10), self.product("B", qty=7), self.product("C", qty=4, cost=2500)
+        empty = self.product("D", qty=0)
+
+        async def scenario():
+            async with TestClient(TestServer(create_app(self.path, MASTER))) as client:
+                headers = {"Authorization": "Bearer " + MASTER, "X-Register": "1"}
+                async def post(path, body, expected=200):
+                    response = await client.post("/api/warehouse-docs" + path, headers=headers, json=body)
+                    data = await response.json()
+                    self.assertEqual(response.status, expected, data)
+                    return data
+
+                async def count(rows, confirm=True, mode=None):
+                    body = {"id": uuid4().hex, "register": 1, "kind": "count", "note": "Bölim",
+                            "items": [{"id": pid, "actual": actual, "revision": self.stock_of(pid)["revision"]}
+                                      for pid, actual in rows]}
+                    if mode:
+                        body["mode"] = mode
+                    doc = await post("", body)
+                    if confirm:
+                        doc = await post("/" + doc["id"] + "/confirm", {"version": doc["version"]})
+                    return doc
+
+                fruits = await count([(a, 9)])
+                drinks = await count([(b, 7), (c, None)])
+                draft = await count([(c, 1)], confirm=False)
+                writeoff = await count([(b, 1)], mode="writeoff")
+                await post("/uncounted", {"id": uuid4().hex, "register": 1, "docs": [fruits["id"], draft["id"]]}, 409)
+                await post("/uncounted", {"id": uuid4().hex, "register": 1, "docs": [writeoff["id"]]}, 409)
+                await post("/uncounted", {"id": uuid4().hex, "register": 1, "docs": []}, 400)
+
+                request = {"id": uuid4().hex, "register": 1, "docs": [fruits["id"], drinks["id"]]}
+                doc, = (await post("/uncounted", request))["documents"]
+                self.assertEqual(doc["state"], "draft")
+                self.assertIn("Sanalmagan tovarlar", doc["payload"]["note"])
+                self.assertEqual([(l["id"], l["actual"], l["before"]) for l in doc["items"]], [(c, 0, 4)])
+                self.assertNotIn(empty, [l["id"] for l in doc["items"]])
+                again, = (await post("/uncounted", request))["documents"]
+                self.assertEqual((again["id"], again["version"]), (doc["id"], doc["version"]))
+
+                await post("/" + doc["id"] + "/confirm", {"version": doc["version"]})
+                self.assertEqual(self.stock_of(c)["physical"], 0)
+                self.assertEqual((self.stock_of(a)["physical"], self.stock_of(b)["physical"]), (9, 6))
+                listed = await (await client.get("/api/warehouse-docs?kind=count", headers=headers)).json()
+                mine = next(d for d in listed["documents"] if d["id"] == doc["id"])
+                self.assertIsNotNone(mine["confirmed_at"])
+                await post("/uncounted", {"id": uuid4().hex, "register": 1, "docs": [fruits["id"], drinks["id"]]}, 409)
+
+        asyncio.run(scenario())
+
+    def test_count_price_type_and_staff(self):
+        """YesPOS «Yangi inventarizatsiya hujjati»: narx turi summalar uchun, hujjatni yaratgan xodim saqlanadi."""
+        a, b = self.product("A", price=4500, qty=53, cost=3000), self.product("B", price=5000, qty=42, cost=4000)
+        self.inv.edit_product(a, "A", 4500, 0, "", wholesale=(4000, 10))
+
+        async def scenario():
+            async with TestClient(TestServer(create_app(self.path, MASTER))) as client:
+                headers = {"Authorization": "Bearer " + MASTER, "X-Register": "1"}
+                async def post(path, body, expected=200):
+                    response = await client.post("/api/warehouse-docs" + path, headers=headers, json=body)
+                    data = await response.json()
+                    self.assertEqual(response.status, expected, data)
+                    return data
+
+                def body(price_type, **extra):
+                    return {"id": uuid4().hex, "register": 1, "kind": "count", "note": "Içimliklar",
+                            "price_type": price_type, **extra,
+                            "items": [{"id": pid, "actual": n, "revision": self.stock_of(pid)["revision"]}
+                                      for pid, n in ((a, 52), (b, 40))]}
+
+                wholesale = await post("", body("wholesale"))
+                self.assertEqual(wholesale["payload"]["price_type"], "wholesale")
+                # Ulgurji narxi bor tovar ulgurji, yo'q tovar chakana narxda
+                self.assertEqual([l["price"] for l in wholesale["items"]], [4000, 5000])
+                self.assertEqual(wholesale["payload"]["staff"], None)
+                retail = await post("", body("retail"))
+                self.assertEqual([l["price"] for l in retail["items"]], [4500, 5000])
+                await post("", body("boshqa"), 400)
+                done = await post("/" + retail["id"] + "/confirm", {"version": retail["version"]})
+                self.assertEqual([l["price"] for l in done["items"]], [4500, 5000])
+                self.assertEqual(self.stock_of(a)["physical"], 52)
+                listed = await (await client.get("/api/warehouse-docs?kind=count", headers=headers)).json()
+                self.assertIn("staff", listed["documents"][0])
+
+        asyncio.run(scenario())
+
     def test_warehouse_documents_confirm_once_and_count_rolls_back(self):
         a, b = self.product("A", qty=10, cost=5000), self.product("B", qty=7, cost=8000)
         supplier = Suppliers(self.inv).save(None, "Ombor sinovi")["id"]

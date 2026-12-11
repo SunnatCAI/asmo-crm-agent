@@ -1,6 +1,7 @@
 """Drafts and atomic posting for warehouse operations."""
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 
@@ -44,15 +45,16 @@ class WarehouseDocuments:
 
     def list(self, register: int | None, supplier: int | None, kind: str | None) -> list[dict]:
         rows = self.db.execute(
-            "SELECT id, register_id, supplier_id, kind, state, version, updated_at, "
-            "json_extract(payload, '$.note'), json_extract(payload, '$.mode'), json_array_length(snapshot) "
+            "SELECT id, register_id, supplier_id, kind, state, version, updated_at, confirmed_at, "
+            "json_extract(payload, '$.note'), json_extract(payload, '$.mode'), json_array_length(snapshot), "
+            "json_extract(payload, '$.staff.name') "
             "FROM warehouse_documents "
             "WHERE (? IS NULL OR register_id=?) AND (? IS NULL OR supplier_id=?) AND (? IS NULL OR kind=?) "
             "ORDER BY updated_at DESC, rowid DESC LIMIT 100", (register, register, supplier, supplier, kind, kind),
         )
         return [dict(id=doc_id, register=r, supplier=s, kind=k, state=state, version=v,
-                     updated_at=t, note=note, mode=mode, lines=lines)
-                for doc_id, r, s, k, state, v, t, note, mode, lines in rows]
+                     updated_at=t, confirmed_at=c, note=note, mode=mode, lines=lines, staff=staff)
+                for doc_id, r, s, k, state, v, t, c, note, mode, lines, staff in rows]
 
     def journal(self, register: int | None, supplier: int | None, state: str | None,
                 start: int | None, stop: int | None, limit: int = 500) -> dict:
@@ -89,6 +91,9 @@ class WarehouseDocuments:
              version: int, payload: dict) -> dict:
         with warehouse_write(self.db):
             old = self.get(doc_id)
+            if old and "staff" in old["payload"]:
+                # Hujjatni yaratgan xodim saqlanadi (keyin boshqa xodim davom ettirsa ham)
+                payload = {**payload, "staff": old["payload"]["staff"]}
             if old:
                 if (old["register"], old["supplier"], old["kind"]) != (register, supplier, kind):
                     raise StockError("Bu hujjat raqami boshqa amal uchun ishlatilgan")
@@ -125,6 +130,10 @@ class WarehouseDocuments:
                     if line["revision"] != current["revision"]:
                         raise StockError(f"«{product.name}» qoldig‘i o‘zgargan. Qoldiqni yangilab qayta sanang.")
                     entry.update(before=current["physical"] or 0, cost=current["avg_cost"])
+                    if mode == "count":
+                        # Sanoq summalari hujjatdagi narx turi bo'yicha (ulgurji narx bo'lmasa chakana)
+                        wholesale = payload.get("price_type") == "wholesale" and current["wholesale_price"]
+                        entry["price"] = wholesale or product.price
                     if mode == "writeoff" and line["actual"] is not None and line["actual"] > (current["stock"] or 0):
                         raise StockError(f"«{product.name}» uchun ochiq qoldiq yetmaydi")
                     if mode == "revalue" and current["physical"] is None:
@@ -140,6 +149,51 @@ class WarehouseDocuments:
                 self.db.execute("INSERT INTO warehouse_documents VALUES (?, ?, ?, ?, 'draft', 1, ?, ?, ?, NULL)",
                                 (doc_id, register, supplier, kind, data, items, now))
             return self.get(doc_id)
+
+    def uncounted(self, request_id: str, register: int, doc_ids: list[str]) -> list[dict]:
+        """YesPOS «Sanalmagan tovarlar»: tanlangan tasdiqlangan sanoqlarga kirmagan, lekin hisobda qoldig'i
+        bor mahsulotlardan yangi sanoq qoralamasi (Fakt = 0). Buyurtmaga band tovar qatori bo'sh qoldiriladi.
+        Mahsulot 1000 tadan ko'p bo'lsa bir nechta hujjat yaratiladi. Takroriy so'rov o'sha hujjatlarni qaytaradi."""
+        def chunk_id(index: int) -> str:
+            return hashlib.sha256(f"uncounted:{request_id}:{index}".encode()).hexdigest()[:32]
+        with warehouse_write(self.db):
+            existing = []
+            while (doc := self.get(chunk_id(len(existing)))) is not None:
+                existing.append(doc)
+            if existing:
+                return existing
+            self.stock.require_register(register)
+            counted: set[int] = set()
+            numbers = []
+            for doc_id in dict.fromkeys(doc_ids):
+                doc = self.get(doc_id)
+                if not doc or doc["kind"] != "count" or doc["payload"].get("mode", "count") != "count":
+                    raise StockError("Faqat «Sanoq» hujjatlarini tanlang")
+                if doc["state"] != "confirmed":
+                    raise StockError("Faqat tasdiqlangan sanoq hujjatlarini tanlang")
+                counted.update(line["id"] for line in doc["items"] if line.get("actual") is not None)
+                numbers.append("№" + doc_id[:8].upper())
+            if not numbers:
+                raise StockError("Kamida bitta sanoq hujjatini tanlang")
+            lines = []
+            for product in self.stock.catalog.all():
+                if product.id in counted:
+                    continue
+                current = self.stock.product(product)
+                if not current["physical"]:
+                    continue
+                lines.append({"id": product.id, "revision": current["revision"],
+                              "actual": None if current["reserved"] else 0})
+            if not lines:
+                raise StockError("Sanalmagan, qoldig‘i bor mahsulot topilmadi")
+            parts = [lines[i:i + 1000] for i in range(0, len(lines), 1000)]
+            note = ("Sanalmagan tovarlar (" + ", ".join(numbers) + ")")[:200]
+            created = []
+            for index, part in enumerate(parts):
+                suffix = f" · {index + 1}/{len(parts)}" if len(parts) > 1 else ""
+                created.append(self.save(chunk_id(index), register, None, "count", 0,
+                                         {"note": note[:200 - len(suffix)] + suffix, "items": part}))
+            return created
 
     def finalize(self, doc_id: str, version: int, action: str) -> dict:
         state = "confirmed" if action == "confirm" else "cancelled"

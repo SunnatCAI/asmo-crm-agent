@@ -1,0 +1,270 @@
+{
+ "video": "video.mp4",
+ "screens": [
+  {
+   "id": "ekran_001",
+   "time": "00m00s",
+   "screenshot": "frames/ekran_001_t00m00s.png",
+   "name": "Inventarizatsiya (hujjatlar ro'yxati)",
+   "kind": "oyna",
+   "purpose": "Barcha inventarizatsiya hujjatlarini ko'rish, qidirish va yangisini yaratish.",
+   "narration_summary": "Avval mahsulotlar bo'limlarga bo'lib sanalgan: «Ichimliklar» va «Mevalar» bo'limlari inventarizatsiyadan o'tkazilib tasdiqlangan (2 ta hujjat). Endi tizim shu hujjatlarga kirmay qolgan, ya'ni sanalmagan mahsulotlarni o'zi chiqarib beradi.",
+   "buttons": [
+    {
+     "nom": "Yaratish",
+     "joyi": "yuqori o'ng, qidiruv yonida",
+     "vazifasi": "yangi inventarizatsiya hujjati"
+    },
+    {
+     "nom": "… (uch nuqta)",
+     "joyi": "jadval ustida o'ngda",
+     "vazifasi": "belgilangan hujjatlar uchun amallar panelini ochadi"
+    },
+    {
+     "nom": "Ko'rsatish / Yashirish",
+     "joyi": "jadval ustida o'ngda",
+     "vazifasi": "ustunlarni yoqish/o'chirish"
+    },
+    {
+     "nom": "Belgilash katakchasi",
+     "joyi": "har qator boshida va sarlavhada",
+     "vazifasi": "hujjatlarni tanlash (hammasini ham)"
+    }
+   ],
+   "fields": [
+    {
+     "nom": "Qidirish...",
+     "turi": "qidiruv",
+     "majburiy": "yo'q",
+     "izoh": "hujjatlar bo'yicha"
+    }
+   ],
+   "tables": [
+    {
+     "nom": "Inventarizatsiya hujjatlari",
+     "ustunlar": [
+      "☐",
+      "№",
+      "ID",
+      "Ochilgan vaqti",
+      "Yopilgan vaqti",
+      "Filial",
+      "Xodim",
+      "Status",
+      "Eslatmalar"
+     ],
+     "amallar": [
+      "qatorni bosish — hujjatni ochish",
+      "belgilash"
+     ],
+     "izoh": "Status: Tasdiqlandi! (yashil), Yangi (to'q sariq). Yopilmagan hujjatda «Yopilmagan» yoziladi."
+    }
+   ],
+   "layout": "Chapda menyu (Ombor tanlangan), tepada yorliqlar (Ombor | Inventarizatsiya), ostida qidiruv + «Yaratish», keyin jadval; jadval ustida o'ngda «…» va «Ko'rsatish / Yashirish».",
+   "opens": [
+    "ekran_003 (hujjatlar belgilanganda)",
+    "ekran_008 (qatorni ochganda)"
+   ],
+   "hotkeys": [],
+   "workflow": [
+    "Bo'limlar bo'yicha sanoq hujjatlari tasdiqlangan bo'ladi (Mevalar, Ichimliklar)"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "web/pos.html #countDocsTable, showCountDocuments(); bot/warehouse_docs.py list() (confirmed_at)",
+   "todo": "Bajarildi: jadval (№, Hujjat, Turi, Sana, Yopilgan, Kassa, Holat belgisi, Izoh, Qator), qidiruv. «Ko'rsatish/Yashirish» (ustunlarni yashirish) qilinmadi."
+  },
+  {
+   "id": "ekran_003",
+   "time": "00m57s",
+   "screenshot": "frames/ekran_003_t00m57s.png",
+   "name": "Hujjatlarni belgilash va «…» tugmasi",
+   "kind": "oyna",
+   "purpose": "Sanab bo'lingan (tasdiqlangan) hujjatlarni tanlab, ular asosida amal bajarish.",
+   "narration_summary": "Tasdiqlangan ikki hujjat (Mevalar, Ichimliklar) belgilanadi, so'ng yuqori o'ng burchakdagi uch nuqta tugmasi bosiladi.",
+   "buttons": [
+    {
+     "nom": "… (uch nuqta)",
+     "joyi": "jadval ustida o'ngda",
+     "vazifasi": "amallar panelini ochadi"
+    }
+   ],
+   "fields": [],
+   "tables": [],
+   "layout": "ekran_001 bilan bir xil; belgilangan qatorlar ko'k fonda, sarlavhadagi katakcha «−» holatida.",
+   "opens": [
+    "ekran_004 («…» bosilganda)"
+   ],
+   "hotkeys": [],
+   "workflow": [
+    "248 va 247 hujjatlarini belgilash",
+    "«…» tugmasini bosish"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "web/pos.html countPickAll, countPicked, countPickState()",
+   "todo": "Bajarildi: faqat tasdiqlangan «Sanoq» hujjatlarida katakcha, sarlavhada «hammasini belgilash», tugmada tanlanganlar soni. «…» menyusi o'rniga to'g'ridan-to'g'ri «Sanalmagan tovarlar» tugmasi."
+  },
+  {
+   "id": "ekran_004",
+   "time": "01m00s",
+   "screenshot": "frames/ekran_004_t01m00s.png",
+   "name": "Amallar paneli: «Sanalmagan tovarlar»",
+   "kind": "panel",
+   "purpose": "Tanlangan hujjatlarga kirmagan tovarlardan yangi inventarizatsiya hujjati yaratish.",
+   "narration_summary": "«Sanalmagan tovarlar» — inventarizatsiyada sanalmagan, dasturda bor, lekin do'konda yo'q mahsulotlarni tizim o'zi topadi. Masalan, Fanta sotilgan-u, dasturda qolib ketgan; sanoqda shtrix-kodi o'qilmagani uchun hech qaysi ro'yxatga tushmagan.",
+   "buttons": [
+    {
+     "nom": "Sanalmagan tovarlar — «Tanlangan dokumentlarga qoshilmagan tovarlar orqali dokument yaratish»",
+     "joyi": "o'ngdan chiqadigan panel, yuqorida",
+     "vazifasi": "yangi hujjat yaratadi"
+    }
+   ],
+   "fields": [],
+   "tables": [],
+   "layout": "O'ngdan chiquvchi oq panel (ekranning ~1/4 qismi), orqa fon xiralashadi; panelda bitta katta karta: ikonka, sarlavha, izoh.",
+   "opens": [
+    "ekran_006 (bosilgandan keyin ro'yxatga yangi hujjat qo'shiladi)"
+   ],
+   "hotkeys": [],
+   "workflow": [
+    "«Sanalmagan tovarlar» kartasini bosish"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "POST /api/warehouse-docs/uncounted → bot/warehouse_docs.py uncounted(); web/pos.html uncountedBtn",
+   "todo": "Bajarildi: tanlangan sanoqlarda sanalmagan, qoldig'i bor tovarlar Fakt = 0 bilan yangi qoralamaga tushadi; band tovar qatori bo'sh qoladi; 1000 dan ko'p bo'lsa bir nechta hujjatga bo'linadi; takroriy bosish ikkinchi hujjat yaratmaydi."
+  },
+  {
+   "id": "ekran_006",
+   "time": "01m51s",
+   "screenshot": "frames/ekran_006_t01m51s.png",
+   "name": "Ro'yxatda yangi hujjat (Yangi)",
+   "kind": "oyna",
+   "purpose": "Yaratilgan sanalmagan tovarlar hujjatini ko'rish va ochish.",
+   "narration_summary": "Yangi hujjat yaratildi, statusi «Yangi». Uni ochish uchun status ustiga bosiladi.",
+   "buttons": [],
+   "fields": [],
+   "tables": [
+    {
+     "nom": "Inventarizatsiya hujjatlari",
+     "ustunlar": [
+      "☐",
+      "№",
+      "ID",
+      "Ochilgan vaqti",
+      "Yopilgan vaqti",
+      "Filial",
+      "Xodim",
+      "Status",
+      "Eslatmalar"
+     ],
+     "izoh": "Eng tepada 249-hujjat: Yopilmagan, Yangi, eslatma «Товары, не включенные в список» (avtomatik)."
+    }
+   ],
+   "layout": "ekran_001 bilan bir xil; yangi hujjat birinchi qatorda, oldingi belgilashlar saqlanib qolgan.",
+   "opens": [
+    "ekran_008 (status ustiga bosilganda)"
+   ],
+   "hotkeys": [],
+   "workflow": [
+    "Yangi hujjatning status belgisini bosib ochish"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "web/pos.html uncountedBtn.onclick",
+   "todo": "Bajarildi: yaratilgach yangi hujjat darhol ochiladi, «Sanalmagan tovarlar hujjati yaratildi: N ta tovar» xabari; izoh o'zbekcha: «Sanalmagan tovarlar (№…, №…)»."
+  },
+  {
+   "id": "ekran_008",
+   "time": "01m58s",
+   "screenshot": "frames/ekran_008_t01m58s.png",
+   "name": "#249: Inv. haqida (hujjat ichida, Yangi)",
+   "kind": "oyna",
+   "purpose": "Sanalmagan tovarlarni ko'rib chiqish va tasdiqlash.",
+   "narration_summary": "Chortoq, Dinay, Hydrolife, Palpy kabi mahsulotlar dasturda 34, 50, 59, 45, 64 donadan turibdi, lekin amalda yo'q — sotilgan yoki kiritilmay qolgan. Ularni nolga tushirish, hisobdan va qoldiqdan chiqarish uchun «Tasdiqlash» bosiladi.",
+   "buttons": [
+    {
+     "nom": "Tasdiqlash",
+     "joyi": "qidiruv yonida, o'ngda",
+     "vazifasi": "hujjatni tasdiqlab qoldiqni yangilaydi"
+    },
+    {
+     "nom": "+ Tovar qo'shish",
+     "joyi": "Tasdiqlash yonida, eng o'ngda",
+     "vazifasi": "hujjatga qo'lda tovar qo'shish"
+    }
+   ],
+   "fields": [
+    {
+     "nom": "Qidirish...",
+     "turi": "qidiruv",
+     "majburiy": "yo'q",
+     "izoh": "hujjat qatorlari bo'yicha"
+    }
+   ],
+   "tables": [
+    {
+     "nom": "Hujjat qatorlari",
+     "ustunlar": [
+      "№",
+      "Kod",
+      "Nomi (? belgisi bilan)",
+      "Dastur bo'yicha: Miqdori, Tannarxi, Summa",
+      "Haqiqatda: Miqdori, Tannarxi, Summa",
+      "Farq: Miqdori … (qizil, manfiy)"
+     ],
+     "izoh": "Haqiqatda ustunlari 0 bilan to'ldirilgan. Pastda ko'k jami qatori: 4 111 200 | 5 494 500 | 0 | 0. Gorizontal aylantirish bor; o'ngdagi ustunlar to'liq ko'rinmaydi (noma'lum)."
+    }
+   ],
+   "layout": "Tepada 8 ta karta (2 qator × 4): ID, Ochilgan vaqti, Yopilgan vaqti, Filial / Toifa, Xodim, Status, Eslatmalar. Ostida qidiruv + «Tasdiqlash» + «Tovar qo'shish», keyin ikki qavatli sarlavhali jadval va jami qatori. Yangi yorliq: «#249: Inv. haqida».",
+   "opens": [
+    "ekran_010 (Tasdiqlash bosilganda)"
+   ],
+   "hotkeys": [],
+   "workflow": [
+    "Ro'yxatni ko'rib chiqish (rostdan yo'qligini tekshirish)",
+    "«Tasdiqlash» tugmasini bosish"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "web/pos.html countDocCards, showCountLines(), showCountFoot(), countDocConfirm",
+   "todo": "Bajarildi: tepada kartalar (Hujjat, Turi, Holat, Kassa, Sana, Yopilgan), jadval № · Kod · Mahsulot · Hisobda · Tannarx · Hisobda summa · Fakt · Farq · Qiymat farqi, jami qatori, qatorlar qidiruvi, hujjat ichida «Tasdiqlaş». «Ochilgan vaqti» alohida saqlanmaydi: «Sana» oxirgi saqlangan vaqtni ko'rsatadi."
+  },
+  {
+   "id": "ekran_010",
+   "time": "02m33s",
+   "screenshot": "frames/ekran_010_t02m33s.png",
+   "name": "#249: Inv. haqida (Tasdiqlandi)",
+   "kind": "oyna",
+   "purpose": "Tasdiqlangan hujjatni ko'rish va eksport qilish.",
+   "narration_summary": "Tasdiqlangandan keyin do'konda yo'q mahsulotlar tizimda ham nolga tushdi: miqdori, tannarxi va summasi nol. Shu tartibda yo'q mahsulotlar tizimdan chiqariladi.",
+   "buttons": [
+    {
+     "nom": "Eksport",
+     "joyi": "qidiruv yonida, o'ngda",
+     "vazifasi": "hujjatni faylga yuklash"
+    }
+   ],
+   "fields": [],
+   "tables": [
+    {
+     "nom": "Hujjat qatorlari",
+     "ustunlar": [
+      "№",
+      "Kod",
+      "Nomi",
+      "Dastur bo'yicha: Miqdori, Tannarxi, Summa",
+      "Haqiqatda: Miqdori, Tannarxi, Summa",
+      "Farq"
+     ]
+    }
+   ],
+   "layout": "ekran_008 bilan bir xil; Yopilgan vaqti to'ldirilgan, Status «Tasdiqlandi!», «Tasdiqlash/Tovar qo'shish» o'rniga «Eksport». Pastki o'ngda yashil «Tasdiqlandi!» xabari.",
+   "opens": [],
+   "hotkeys": [],
+   "workflow": [
+    "Tasdiqlash natijasini ko'rish",
+    "kerak bo'lsa Eksport"
+   ],
+   "asmo_status": "bor",
+   "asmo_location": "web/pos.html countDocConfirm → openCountDocument(done), countDocExport",
+   "todo": "Bajarildi: tasdiqlangach hujjat «Tasdiqlangan» holatida qayta ochiladi, «Yopilgan» vaqti va «Tasdiqlandi!» xabari chiqadi, CSV eksport bor."
+  }
+ ]
+}

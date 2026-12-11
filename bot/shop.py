@@ -41,7 +41,9 @@ THUMB_SIZES = (400, 900)
 
 # Ilova bo'limi -> CRM "Xizmat turi"
 XIZMAT_BY_KAT = {"Bog'cha hujjatlari": "YILLIK_ISH_REJA", "O'yinchoqlar": "OYINCHOQLAR",
-                 "Bezaklar": "BAYRAM_BEZAGI", "Kanselyariya": "KANSELYARIYA", "Boshqa": "BOSHQA"}
+                 "Rivojlantiruvchi o'yinchoqlar": "OYINCHOQLAR", "Bezaklar": "BAYRAM_BEZAGI",
+                 "Bezaklar va sovg'alar": "BAYRAM_BEZAGI", "Kanselyariya": "KANSELYARIYA",
+                 "Kanselyariya va kitoblar": "KANSELYARIYA", "Boshqa": "BOSHQA"}
 
 
 def _script_hashes() -> str:
@@ -542,6 +544,7 @@ class Shop:
         return web.json_response({
             "business": self.business_name,
             "kategoriyalar": [k for k in KATEGORIYALAR if k in used],
+            "bolimlar": self.catalog.bolimlar.public(products),   # daraxt: {id, p: ota, nom, ru/en/kr, n, img}
             "products": products,
         }, headers={"Cache-Control": "no-cache"})
 

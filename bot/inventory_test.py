@@ -192,7 +192,7 @@ class ReservationTest(unittest.IsolatedAsyncioTestCase):
             app = web.Application()
             app.add_routes(Shop(store.catalog, BOT, "Test", on_order).routes())
             app.add_routes(Admin(store=store, twenty=FakeTwenty(), worker=None, bot_token=BOT,
-                                 bilim_dir=Path(tmp), timezone="Asia/Tashkent", describe=None).routes())
+                                 bilim_dir=Path(tmp), timezone="Asia/Tashkent", tasnif=None).routes())
             try:
                 async with (
                     TestClient(TestServer(app)) as shop,

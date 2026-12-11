@@ -454,9 +454,10 @@ def create_app(path: Path, secret: str) -> web.Application:
         if kind not in ("", "initial", "receive", "sale", "shop", "return", "count", "writeoff", "revalue", "supply", "supreturn", "admin"):
             raise ValueError("Harakat turi noto‘g‘ri")
         before = integer(request.query.get("before", 0), 0, 999_999_999_999_999, "Sahifa raqami")
-        movements = stock.movement_history(pid, start=start, stop=stop, before=before, kind=kind, limit=51)
-        return web.json_response({"product": stock.product(product), "movements": movements[:50],
-                                  "next": movements[49]["id"] if len(movements) > 50 else None})
+        size = integer(request.query.get("size", 50), 1, 500, "Sahifa hajmi")
+        movements = stock.movement_history(pid, start=start, stop=stop, before=before, kind=kind, limit=size + 1)
+        return web.json_response({"product": stock.product(product), "movements": movements[:size],
+                                  "next": movements[size - 1]["id"] if len(movements) > size else None})
 
     async def price_changes(request):
         pid = integer(request.match_info["id"], 1, 999_999_999_999, "Mahsulot raqami")
@@ -865,6 +866,13 @@ def create_app(path: Path, secret: str) -> web.Application:
                 raise ValueError("Ombor amali noto‘g‘ri")
             if mode != "count":
                 data["mode"] = mode
+            else:
+                # YesPOS «Narx turi»: sanoq summalari chakana yoki ulgurji narxda ko'rsatiladi
+                price_type = body.get("price_type") or "retail"
+                if price_type not in ("retail", "wholesale"):
+                    raise ValueError("Narx turi noto‘g‘ri")
+                data["price_type"] = price_type
+            data["staff"] = staff_actor(request)
             if not note:
                 raise ValueError("Ombor hujjati uchun izoh yozing")
             if not isinstance(items, list) or not 1 <= len(items) <= 1000:
@@ -884,6 +892,20 @@ def create_app(path: Path, secret: str) -> web.Application:
         else:
             raise ValueError("Hujjat turi noto‘g‘ri")
         return web.json_response(warehouse.save(doc_id, register, supplier, kind, version, data))
+
+    async def warehouse_uncounted(request):
+        """YesPOS «Sanalmagan tovarlar»: tanlangan sanoqlarga kirmagan tovarlardan yangi sanoq qoralamasi."""
+        body = await request.json()
+        register = own_register(request, body["register"])
+        ids = body.get("docs")
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 100:
+            raise ValueError("1 dan 100 tagacha sanoq hujjatini tanlang")
+        for doc_id in ids:
+            document = warehouse.get(operation_id(doc_id))
+            if document is None:
+                raise StockError("Ombor hujjati topilmadi")
+            own_register(request, document["register"])
+        return web.json_response({"documents": warehouse.uncounted(operation_id(body["id"]), register, ids)})
 
     async def warehouse_finalize(request):
         doc = require_warehouse_doc(request)
@@ -969,6 +991,7 @@ def create_app(path: Path, secret: str) -> web.Application:
         web.post("/api/products/quick", quick_product),
         web.get("/api/products/{id:[0-9]+}/costs", cost_calcs),
         web.get("/api/warehouse-docs", warehouse_docs), web.post("/api/warehouse-docs", warehouse_save),
+        web.post("/api/warehouse-docs/uncounted", warehouse_uncounted),
         web.get("/api/warehouse-docs/{doc:[0-9a-f]{32}}", warehouse_doc),
         web.post("/api/warehouse-docs/{doc:[0-9a-f]{32}}/{action:confirm|cancel}", warehouse_finalize),
         web.get("/api/suppliers/{id:[0-9]+}", supplier_details),

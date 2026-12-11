@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .bolimlar import DARAXT, ESKI, Bolimlar, default_bolim
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,18 +39,18 @@ END;
 # Ombor yozuvi yo'q mahsulot = qoldiq yuritilmaydi (None). products.qoldiq ustuni faqat eski bazadan ko'chirish uchun.
 COLS = ("id, name, price, note, photo_file_id, tavsif, kategoriya, updated_at, raqam, kalitlar, "
         "nom_ru, nom_en, nom_kr, "
-        "(SELECT quantity FROM available_inventory av WHERE av.product_id=products.id) AS qoldiq")
+        "(SELECT quantity FROM available_inventory av WHERE av.product_id=products.id) AS qoldiq, "
+        "bolim_id, rang, yosh, material")
 
-# Ilovadagi bo'limlar (AI rasmga qarab tanlaydi, xodim /kategoriya bilan o'zgartiradi)
-KATEGORIYALAR = ["Bog'cha hujjatlari", "O'yinchoqlar", "Stol o'yinlari", "Konstruktor va pazllar",
-                 "Bezaklar", "Kanselyariya", "Boshqa"]
+# Eng yuqori (ildiz) bo'limlar. To'liq daraxt (pastki bo'limlar) bot/bolimlar.py da, admin panel tahrirlaydi.
+KATEGORIYALAR = [d[0] for d in DARAXT]
 
 
 def match_kategoriya(text: str) -> str:
     t = re.sub(r"[^a-zа-я]", "", (text or "").lower())
-    for k in KATEGORIYALAR:
+    for k in [*KATEGORIYALAR, *ESKI]:
         if re.sub(r"[^a-z]", "", k.lower()) in t:
-            return k
+            return ESKI.get(k, k)
     return "Boshqa"
 
 # "Qorbobo katta - 25000", "Qorbobo 25 000 so'm", "Daftar: 5.000 сум", "Bezak to'plami - kelishiladi"
@@ -143,6 +145,10 @@ class Product:
     nom_en: str = ""
     nom_kr: str = ""           # o'zbekcha kirill yozuvida
     qoldiq: int | None = None  # omborda necha dona (None = hisoblanmaydi, 0 = tugagan)
+    bolim_id: int | None = None  # eng aniq bo'lim (bot/bolimlar.py)
+    rang: str = ""               # filtr: "qizil,sariq"
+    yosh: int | None = None      # filtr: necha yoshdan
+    material: str = ""           # filtr: "yogoch"
 
     def public(self) -> dict:
         """Ilova (Mini App) uchun: ichki maydonlarsiz."""
@@ -150,7 +156,9 @@ class Product:
                 "note": self.note, "kategoriya": self.kategoriya or "Boshqa", "v": int(self.updated_at),
                 "s": f"{self.kalitlar} {self.tavsif}".strip(),
                 "ru": self.nom_ru, "en": self.nom_en, "kr": self.nom_kr,   # s: qidiruv, ru/en/kr: til
-                "q": self.qoldiq}                                         # q: omborda qolgan (None = noma'lum)
+                "q": self.qoldiq,                                         # q: omborda qolgan (None = noma'lum)
+                "b": self.bolim_id, "rang": [r for r in self.rang.split(",") if r],   # b: bo'lim; filtrlar
+                "yosh": self.yosh, "mat": self.material}
 
     @property
     def title(self) -> str:
@@ -195,6 +203,7 @@ class Catalog:
         from .inventory import migrate as ombor_migrate   # (aylanma import bo'lmasin: shu yerda)
         ombor_migrate(self.db)
         self._qoldiqni_omborga_kochir()
+        self.bolimlar = Bolimlar(self.db)
 
     def _qoldiqni_omborga_kochir(self) -> None:
         """Bir martalik: admin paneldan products.qoldiq ga yozilgan sonlar ombor jadvaliga o'tadi."""
@@ -261,6 +270,7 @@ class Catalog:
         """Insert within the caller's transaction."""
         cur = self.db.execute("INSERT INTO products(name, price, note, photo_file_id, kategoriya, updated_at) "
                               "VALUES(?,?,?,?,?,?)", (name, price, note, "", kategoriya, time.time()))
+        default_bolim(self.db, cur.lastrowid, kategoriya)
         return self.get(cur.lastrowid)
 
     def upsert(self, name: str, price: int | None, note: str, photo_file_id: str) -> tuple[Product, bool]:
@@ -276,6 +286,7 @@ class Catalog:
                 "INSERT INTO products(name, price, note, photo_file_id, updated_at) VALUES(?,?,?,?,?)",
                 (name, price, note, photo_file_id, now))
             pid, new = cur.lastrowid, True
+            default_bolim(self.db, pid, "")
         self.db.commit()
         return self.get(pid), new
 
@@ -334,6 +345,7 @@ class Catalog:
         self.db.execute("UPDATE products SET kategoriya=?, updated_at=? WHERE id=? AND active=1",
                         (kategoriya, time.time(), pid))
         self.db.commit()
+        self.bolimlar.set_root_by_name(pid, kategoriya)   # bo'limlar daraxtida ham shu ildizga
         return self.get(pid)
 
     def set_qoldiq(self, pid: int, qoldiq: int | None) -> Product | None:

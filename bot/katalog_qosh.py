@@ -2,6 +2,7 @@
 
   python -m bot.katalog_qosh "Soat - 15000" /import/3.webp ["Metal lego - 30000" /import/4.webp ...]
   python -m bot.katalog_qosh --qayta     # hamma mahsulotni qayta tavsiflash (tavsif + bo'lim)
+  python -m bot.katalog_qosh --bolimla [--hammasi]   # AI: bo'lim, rang, yosh, material (tavsifga tegmaydi)
   python -m bot.katalog_qosh --rasm      # ko'rsatiladigan rasmlarni asl rasmdan qayta yasash
   python -m bot.katalog_qosh --papka /import/tayyor      # papkadagi "01 - Nom.jpg" rasmlarni narxsiz qo'shish
   python -m bot.katalog_qosh --royxat /data/narxlar.csv  # narx yozish uchun ro'yxat (id;nom;bolim;narx)
@@ -27,6 +28,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from .ai import Agent
+from .bolimlar import tasnifla
 from .config import Config
 from .katalog import fmt_price, fmt_raqam, parse_caption, parse_narxlar
 from .rasm import PhotoWorker
@@ -58,14 +60,36 @@ async def main(pairs: list[tuple[str, str]]) -> None:
         await describe(agent, store, p.id, store.catalog.original_path(p.id).read_bytes())
 
 
-async def describe(agent: Agent, store: Store, pid: int, data: bytes) -> None:
+async def describe(agent: Agent, store: Store, pid: int, data: bytes, majbur: bool = False) -> dict:
+    """AI: tavsif (bo'sh bo'lsa), bo'lim, rang, yosh, material (bot/bolimlar.py)."""
+    r = await tasnifla(agent, store.catalog, pid, data, majbur=majbur)
     p = store.catalog.get(pid)
-    tavsif, kat = await agent.describe_product(data, "image/jpeg", p.name)
-    if tavsif:
-        store.catalog.set_tavsif(pid, tavsif)
-    if kat:
-        store.catalog.set_kategoriya(pid, kat)
-    print(f"#{p.id} {p.name} — {fmt_price(p.price)} [{kat or '?'}]\n   🤖 {tavsif or '(tavsif yo‘q)'}")
+    print(f"#{p.id} {p.name} — {fmt_price(p.price)} [{r.get('yol') or '?'}] "
+          f"rang={','.join(r.get('rang') or []) or '-'} yosh={r.get('yosh') or '-'} material={r.get('material') or '-'}"
+          f"\n   🤖 {p.tavsif or '(tavsif yo‘q)'}")
+    return r
+
+
+async def bolimla(hammasi: bool, pauza: float = 4.0) -> None:
+    """Mahsulotlarni AI rasmga qarab bo'limlarga ajratadi (rang, yosh, material ham). Tavsifga tegmaydi.
+    hammasi=False: faqat hali ajratilmaganlari (qayta ishga tushirsa davom etadi)."""
+    store, agent, _ = setup()
+    ids = [r[0] for r in store.catalog.db.execute(
+        "SELECT id FROM products WHERE active=1" + ("" if hammasi else " AND tasnif_at IS NULL") + " ORDER BY id")]
+    print(f"{len(ids)} ta mahsulot ajratiladi")
+    for pid in ids:
+        src = store.catalog.original_path(pid)
+        if not src.exists():
+            src = store.catalog.photo_path(pid)
+        if not src.exists():
+            print(f"#{pid}: rasm yo'q")
+            continue
+        for urinish in range(3):  # AI limitga tushsa javob bo'sh: kutib qayta urinadi
+            if await describe(agent, store, pid, src.read_bytes(), majbur=True):
+                break
+            print(f"   ! javob yo'q, {30 * (urinish + 1)} s kutiladi")
+            await asyncio.sleep(30 * (urinish + 1))
+        await asyncio.sleep(pauza)
 
 
 async def qayta() -> None:
@@ -75,7 +99,8 @@ async def qayta() -> None:
         if not src.exists():
             src = store.catalog.photo_path(p.id)
         if src.exists():
-            await describe(agent, store, p.id, src.read_bytes())
+            store.catalog.set_tavsif(p.id, "")
+            await describe(agent, store, p.id, src.read_bytes(), majbur=True)
 
 
 async def rasmlar() -> None:
@@ -302,6 +327,8 @@ if __name__ == "__main__":
         royxat(a[1])
     elif len(a) == 2 and a[0] == "--narx":
         narx(a[1])
+    elif a and a[0] == "--bolimla":
+        asyncio.run(bolimla("--hammasi" in a))
     elif a == ["--qayta"]:
         asyncio.run(qayta())
     elif a == ["--rasm"]:

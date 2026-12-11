@@ -116,6 +116,18 @@
   .sj-cards div{border:1px solid var(--line,#d7dde5);border-radius:8px;padding:8px 10px}
   .sj-cards span{display:block;font-size:13px;opacity:.75}
   .cost-calc{font-size:14px;margin:4px 0 0;padding-left:18px}
+  /* Inventarizatsiya (YesPOS «Inventarizatsiya»): hujjatlar jadvali, belgilaş, sanalmagan tovarlar */
+  .state{display:inline-block;padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+  .state-draft{background:#fde7cf;color:#8a4a0e}.state-confirmed{background:#d7efe1;color:#185c38}.state-cancelled{background:#e6e9ee;color:#55606e}
+  #countDocsTable tr.picked>td{background:#eef4ff} #countDocsTable td:first-child,#countDocsTable th:first-child{width:28px}
+  .count-top{display:flex;flex-wrap:wrap;gap:8px;align-items:end} .count-top label{flex:1 1 220px}
+  #countsDialog{width:min(1240px,calc(100% - 28px))} #countsDialog .table-wrap{max-height:56vh}
+  #countDocsTable td{white-space:nowrap} #countDocsTable td:nth-child(10){white-space:normal;min-width:140px}
+  #countDocsTable .history-controls{flex-wrap:nowrap;margin:0} #countDocsTable button{padding:6px 10px}
+  #countDocFoot td{font-weight:700} .count-diff-minus{color:#b3261e} .count-diff-plus{color:#1f7a4d}
+  /* YesPOS sanoq jadvali: Hisobda / Haqiqatda / Farq ustun guruhlari (ASMO ranglarida) */
+  #countDocForm th.grp-book,#countDocForm td.grp-book{background:#eef3fa} #countDocForm th.grp-diff,#countDocForm td.grp-diff{background:#fbf1ef}
+  #countDocForm thead th[colspan]{text-align:center} #countDocItems td:nth-child(3){min-width:200px} .count-ask{display:flex;gap:6px;align-items:center;white-space:nowrap}
   #askText{white-space:pre-line}
   #debtList,#shiftList,#draftList,#debtHistory{padding:0;margin:0;list-style:none}
   #receiptPaper table{width:100%;border-collapse:collapse;font-size:12px}
@@ -715,6 +727,24 @@
   .goods-dot.low {background:#e0a228} .goods-dot.empty {background:#c62f26} .goods-dot.unknown {background:#b9bec4}
   .goods-table .note td {text-align:center; color:var(--muted); padding:28px 10px; white-space:normal}
   .goods-foot {color:var(--muted); font-size:13px; margin-top:8px}
+  /* Tovar tarixi (YesPOS «Tovar tarixi» videosi): tepada davr, 3 ta karta, pastda harakatlar jadvali */
+  .hist-top {display:flex; justify-content:end}
+  .hist-range {position:relative}
+  #histRangeBtn {display:grid; text-align:left; gap:2px; min-width:280px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 12px; color:var(--ink)}
+  #histRangeBtn small {color:var(--muted); font-size:12px}
+  .hist-pop {display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; width:min(460px,92vw)}
+  .hist-pop[hidden] {display:none}
+  .hist-presets {display:grid; gap:6px; align-content:start}
+  .hist-presets button {border-radius:16px; background:var(--soft); border:0; padding:7px 12px; text-align:left; white-space:nowrap}
+  .hist-presets button[aria-pressed="true"] {background:var(--blue); color:#fff}
+  .hist-dates {display:grid; gap:10px; align-content:start}
+  .hist-ok {display:flex; justify-content:end; gap:8px}
+  .hist-cards {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0 0}
+  .hist-cards>div {display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px}
+  .hist-cards span {grid-row:span 2; font-size:26px; color:var(--muted)}
+  .hist-cards small {color:var(--muted); font-weight:650}
+  .hist-table tr.plus td {background:#e8f4ea} .hist-table tr.minus td {background:#fbe9e8}
+  @media (max-width:700px) {.hist-cards {grid-template-columns:1fr} .hist-pop {grid-template-columns:1fr} #histRangeBtn {min-width:0}}
   .goods-card {max-width:980px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; display:grid; gap:12px}
   .goods-card .two {display:grid; grid-template-columns:1fr 1fr; gap:12px}
   .goods-card .three {display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
@@ -936,6 +966,38 @@
       </div>
       <div id="goodsCats" hidden>
         <div class="goods-cats" id="goodsCatList"></div>
+      </div>
+      <div id="goodsHistory" hidden>
+        <div class="hist-top">
+          <div class="hist-range">
+            <button type="button" id="histRangeBtn" aria-expanded="false"><small>Sana oraliği</small><strong id="histRangeText"></strong></button>
+            <form id="histRange" class="goods-pop hist-pop" hidden>
+              <div class="hist-presets" id="histPresets"></div>
+              <div class="hist-dates">
+                <label>Dan<input id="histStart" type="date" required></label>
+                <label>Gaça<input id="histEnd" type="date" required></label>
+                <p id="histRangeError" role="alert" class="muted"></p>
+                <div class="hist-ok"><button type="button" id="histCancel">Bekor qiliş</button><button class="primary">OK</button></div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="hist-cards">
+          <div><span aria-hidden="true">▣</span><small>Tovar:</small><strong id="histName"></strong></div>
+          <div><span aria-hidden="true">⚖</span><small>Ölçov:</small><strong id="histUnit"></strong></div>
+          <div><span aria-hidden="true">▦</span><small>Artikul:</small><strong id="histId"></strong></div>
+        </div>
+        <div class="goods-tools">
+          <button type="button" id="histColumnsBtn" aria-expanded="false">▥ Körsatiş / Yaşiriş</button>
+          <div id="histColumns" class="goods-pop" hidden></div>
+        </div>
+        <div class="goods-wrap">
+          <table class="goods-table hist-table" aria-label="Tovar harakatlari">
+            <thead><tr id="histHead"></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+        <p class="goods-foot" id="histFoot"></p>
       </div>
       <form id="goodsCard" class="goods-card" hidden novalidate>
         <label>Artikul<input name="id" readonly></label>
@@ -1343,31 +1405,53 @@
 <dialog id="countsDialog" class="stack wide" aria-labelledby="countsTitle">
   <div class="row"><h2 id="countsTitle">Inventarizatsiya va ombor hujjatlari</h2><button data-close>Yopish</button></div>
   <section id="countDocsPanel" class="stack">
-    <div class="history-controls"><button type="button" class="primary" id="newCountDoc">Yangi sanoq</button>
-      <button type="button" id="newWriteoffDoc">Hisobdan chiqarish</button>
-      <button type="button" id="newRevalueDoc">Tannarxni qayta baholash</button></div>
-    <ul id="countDocsList"></ul>
+    <div class="count-top">
+      <label>Qidiriş<input id="countDocsSearch" type="search" placeholder="Izoh yoki hujjat raqami" autocomplete="off"></label>
+      <button type="button" class="primary" id="newCountDoc">Yangi sanoq</button>
+      <button type="button" id="newWriteoffDoc">Hisobdan çiqariş</button>
+      <button type="button" id="newRevalueDoc">Tannarxni qayta baholaş</button>
+      <button type="button" id="uncountedBtn" disabled title="Belgilangan sanoqlarga kirmagan, qoldiği bor tovarlardan yangi sanoq hujjati">Sanalmagan tovarlar</button>
+    </div>
+    <p class="muted" id="countPickHint">Bölimlar böyiça sanab bölgaç, tasdiqlangan sanoqlarni belgilang va «Sanalmagan tovarlar»ni bosing: ularga kirmay qolgan, lekin hisobda bor tovarlar yangi hujjatga Fakt = 0 bilan tuşadi.</p>
+    <div class="table-wrap"><table class="grid" id="countDocsTable">
+      <thead><tr><th><input type="checkbox" id="countPickAll" aria-label="Barça tasdiqlangan sanoqlarni belgilaş"></th><th>№</th><th>Hujjat</th><th>Turi</th><th>Sana</th><th>Yopilgan</th><th>Kassa</th><th>Xodim</th><th>Holat</th><th>Izoh</th><th class="num">Qator</th><th></th></tr></thead>
+      <tbody id="countDocsList"></tbody></table></div>
   </section>
   <form id="countDocForm" class="stack" hidden>
     <div class="row"><h3 id="countDocTitle">Sanoq hujjati</h3><button type="button" id="countDocBack">Ro‘yxat</button></div>
+    <div class="sj-cards" id="countDocCards"></div>
     <label>Izoh<input id="countDocNote" maxlength="200" required placeholder="Masalan: dekabr oyidagi sanoq"></label>
     <div class="lbl-row" id="countDocTools">
       <label>Mahsulot<input id="countDocProduct" list="supProducts" placeholder="Nomi, SKU yoki shtrix-kod" autocomplete="off"></label>
       <button type="button" id="countDocAdd">Qo‘shish</button>
+      <label class="count-ask" title="Öçiq bölsa skanerlangan tovarga 1 dona qöşiladi, qayta skanerlansa +1"><input type="checkbox" id="countAskQty"> Sonini sörash</label>
       <label>Kategoriya<select id="countDocCategory"></select></label>
       <button type="button" id="countDocBulk">Ro‘yxatni qo‘shish</button>
     </div>
     <div class="table-wrap"><table class="grid">
-      <thead><tr><th>Mahsulot</th><th id="countBeforeLabel">Hisobda</th><th id="countActualLabel">Fakt</th><th>Farq</th><th>Qiymat farqi</th><th></th></tr></thead>
-      <tbody id="countDocItems"></tbody></table></div>
+      <thead id="countDocHead"></thead>
+      <tbody id="countDocItems"></tbody><tfoot id="countDocFoot"></tfoot></table></div>
     <p id="countDocSummary" class="muted" aria-live="polite"></p>
     <div class="history-controls">
+      <label>Qatorlardan qidiriş<input id="countDocSearch" type="search" placeholder="Nomi yoki kodi" autocomplete="off"></label>
       <button class="primary" id="countDocSave">Qoralamani saqlash</button>
+      <button type="button" id="countDocConfirm">Tasdiqlaş</button>
       <button type="button" id="countDocRefresh">Qoldiqni yangilash</button>
       <button type="button" id="countDocExport" hidden>CSV yuklash</button>
     </div>
   </form>
   <p id="countDocsError" role="alert"></p>
+</dialog>
+<dialog id="countNewDialog" aria-labelledby="countNewTitle">
+  <form id="countNewForm" class="stack">
+    <div class="row"><h2 id="countNewTitle">Yangi inventarizatsiya hujjati</h2><button type="button" data-close>Yopiş</button></div>
+    <label>Oçilgan vaqti<input id="countNewDate" readonly></label>
+    <label>Kassa<input id="countNewRegister" readonly></label>
+    <label>Narx turi<select id="countNewPrice"><option value="retail">Çakana narx</option><option value="wholesale">Ulgurji narx</option></select></label>
+    <label>Eslatma<input id="countNewNote" maxlength="200" required placeholder="Qaysi bölim sanalyapti: masalan, Içimliklar"></label>
+    <p class="muted">Summalar tanlangan narx turi böyiça hisoblanadi. Ulgurji narxi yöq tovarda çakana narx olinadi.</p>
+    <button class="primary">Saqlaş</button>
+  </form>
 </dialog>
 <dialog id="analysisDialog" class="stack wide">
   <div class="row"><h2>Tahlil</h2><button data-close>Yopish</button></div>
@@ -3606,17 +3690,74 @@
     $("suppliersDialog").close(); $("labelsBtn").click();
   };
 
-  let countDocument, countLines = new Map();
+  let countDocument, countLines = new Map(), countDocs = [], countPicked = new Set();
+  // YesPOS «Inventarizatsiya» ro'yxati: belgilaş katakçasi, №, hujjat, sana, yopilgan vaqti, kassa, holat, izoh
+  const countPickable = (doc) => doc.state === "confirmed" && !doc.mode;
+  function stateBadge(state) {
+    const badge = node("span", warehouseStates[state]); badge.className = "state state-" + state; return badge;
+  }
+  function showCountDocuments() {
+    const query = $("countDocsSearch").value.trim().toLowerCase();
+    const shown = countDocs.filter((doc) => !query || (doc.note || "").toLowerCase().includes(query) ||
+      doc.id.slice(0, 8).includes(query));
+    $("countDocsList").replaceChildren(...(shown.length ? shown.map((doc, i) => {
+      const tr = node("tr", ""), pick = node("td", ""), box = node("input", "", "checkbox");
+      box.disabled = !countPickable(doc); box.checked = countPicked.has(doc.id);
+      box.title = box.disabled ? "Faqat tasdiqlangan «Sanoq» hujjatlarini belgilaş mumkin" : "Belgilaş";
+      box.setAttribute("aria-label", "№" + doc.id.slice(0, 8).toUpperCase() + " hujjatini belgilaş");
+      box.onchange = () => { box.checked ? countPicked.add(doc.id) : countPicked.delete(doc.id); tr.classList.toggle("picked", box.checked); countPickState(); };
+      pick.append(box); tr.classList.toggle("picked", box.checked);
+      const state = node("td", ""); state.append(stateBadge(doc.state));
+      const actions = node("td", ""); actions.append(warehouseRow(doc, openCountDocument, loadCountDocuments, "countDocsError").lastChild);
+      tr.append(pick, node("td", String(i + 1)), node("td", "№" + doc.id.slice(0, 8).toUpperCase()),
+        node("td", warehouseKinds[doc.mode || doc.kind]), node("td", dateTime(doc.updated_at)),
+        node("td", doc.confirmed_at ? dateTime(doc.confirmed_at) : "Yopilmagan"), node("td", registerName(doc.register)),
+        node("td", doc.staff || "Administrator"), state, node("td", doc.note || "—"), numCell(String(doc.lines)), actions);
+      return tr;
+    }) : [(() => { const tr = node("tr", ""), td = node("td", countDocs.length ? "Heç narsa topilmadi." : "Sanoq hujjati hali yöq.");
+      td.colSpan = 12; tr.append(td); return tr; })()]));
+    countPickState();
+  }
+  function countPickState() {
+    const pickable = countDocs.filter(countPickable);
+    $("uncountedBtn").disabled = !countPicked.size;
+    $("uncountedBtn").textContent = "Sanalmagan tovarlar" + (countPicked.size ? " (" + countPicked.size + ")" : "");
+    $("countPickAll").checked = pickable.length > 0 && pickable.every((doc) => countPicked.has(doc.id));
+    $("countPickAll").indeterminate = countPicked.size > 0 && !$("countPickAll").checked;
+  }
   async function loadCountDocuments() {
     $("countDocsError").textContent = "";
     $("countDocsPanel").hidden = false; $("countDocForm").hidden = true;
     try {
-      const {documents} = await api("warehouse-docs?kind=count");
-      $("countDocsList").replaceChildren(...(documents.length ? documents.map((doc) =>
-        warehouseRow(doc, openCountDocument, loadCountDocuments, "countDocsError")
-      ) : [node("li", "Sanoq hujjati hali yo‘q.")]));
+      countDocs = (await api("warehouse-docs?kind=count")).documents;
+      const ids = new Set(countDocs.filter(countPickable).map((doc) => doc.id));
+      countPicked = new Set([...countPicked].filter((id) => ids.has(id)));
+      showCountDocuments();
     } catch (error) { $("countDocsError").textContent = error.message; }
   }
+  $("countDocsSearch").oninput = showCountDocuments;
+  $("countPickAll").onchange = () => {
+    countPicked = $("countPickAll").checked ? new Set(countDocs.filter(countPickable).map((doc) => doc.id)) : new Set();
+    showCountDocuments();
+  };
+  // YesPOS «Sanalmagan tovarlar»: belgilangan sanoqlarga kirmagan, qoldiği bor tovarlardan yangi hujjat (Fakt = 0)
+  $("uncountedBtn").onclick = async (event) => {
+    const control = event.currentTarget, picked = [...countPicked];
+    if (!picked.length) return;
+    $("countDocsError").textContent = "";
+    if (!(await ask("Belgilangan " + picked.length + " ta sanoqqa kirmagan, lekin hisobda qoldiği bor tovarlardan yangi sanoq " +
+      "hujjati yaratilsinmi? Ularning Fakt miqdori 0 bölib turadi; tekşirib, keyin tasdiqlaysiz.", "Yaratiş"))) return;
+    control.disabled = true;
+    try {
+      const {documents} = await api("warehouse-docs/uncounted", {id: uid(), register, docs: picked});
+      countPicked.clear();
+      const lines = documents.reduce((total, doc) => total + doc.items.length, 0);
+      notice("Sanalmagan tovarlar hujjati yaratildi: " + lines + " ta tovar" +
+        (documents.length > 1 ? ", " + documents.length + " ta hujjatga bölindi" : "") + ".");
+      await load().catch(() => {});
+      openCountDocument(documents[0]);
+    } catch (error) { $("countDocsError").textContent = error.message; countPickState(); }
+  };
   function countDifference(line) {
     if (line.actual === null || line.actual === "") return null;
     const actual = Number(line.actual), mode = countDocument.mode;
@@ -3628,6 +3769,31 @@
     if (delta == null || line.cost == null) return null;
     return BigInt(delta) * BigInt(countDocument.mode === "revalue" ? line.before : line.cost);
   }
+  // YesPOS «Narx turi»: sanoq summasi hujjatdagi narx böyiça (saqlangan hujjatda narx snapshot'da turadi)
+  function countPriceOf(product) {
+    if (!product) return null;
+    return countDocument.price_type === "wholesale" && product.wholesale_price ? product.wholesale_price : product.price ?? null;
+  }
+  const linePrice = (line) => line.price ?? countPriceOf(products.find((p) => p.id === line.id));
+  const times = (qty, unit) => qty == null || unit == null ? null : BigInt(qty) * BigInt(unit);
+  const filledActual = (line) => line.actual !== null && line.actual !== "" && Number.isSafeInteger(Number(line.actual));
+  const countGrouped = () => countDocument.mode === "count";
+  function showCountHead() {
+    const th = (text, cls = "", attrs = {}) => { const cell = node("th", text); if (cls) cell.className = cls; for (const [k, v] of Object.entries(attrs)) cell.setAttribute(k, v); return cell; };
+    if (countGrouped()) {
+      const top = node("tr", ""), sub = node("tr", "");
+      top.append(th("№", "", {rowspan: 2}), th("Kod", "", {rowspan: 2}), th("Mahsulot", "", {rowspan: 2}),
+        th("Hisobda", "grp-book", {colspan: 3}), th("Haqiqatda", "", {colspan: 3}), th("Farq", "grp-diff", {colspan: 3}), th("", "", {rowspan: 2}));
+      for (const cls of ["grp-book", "", "grp-diff"]) sub.append(th("Miqdor", "num " + cls), th("Tannarx", "num " + cls), th("Summa", "num " + cls));
+      $("countDocHead").replaceChildren(top, sub);
+      return;
+    }
+    const revalue = countDocument.mode === "revalue", tr = node("tr", "");
+    tr.append(th("№"), th("Kod"), th("Mahsulot"), th(revalue ? "Eski tannarx" : "Hisobda"),
+      ...(revalue ? [] : [th("Tannarx"), th("Hisobda summa")]),
+      th(countDocument.mode === "writeoff" ? "Çiqim donasi" : "Yangi tannarx"), th("Farq"), th("Qiymat farqi"), th(""));
+    $("countDocHead").replaceChildren(tr);
+  }
   function showCountSummary() {
     const lines = [...countLines.values()], counted = lines.filter((line) => line.actual !== null && line.actual !== "");
     const variance = counted.filter((line) => countDifference(line) !== 0);
@@ -3637,17 +3803,57 @@
       " ta bo‘sh · ma’lum qiymat farqi " + money(value) +
       (unknownCost ? " · " + unknownCost + " ta qatorda eski tannarx mavjud emas" : "");
   }
+  function showCountFoot() {
+    const revalue = countDocument.mode === "revalue", lines = [...countLines.values()];
+    const sum = (pick) => lines.reduce((total, line) => total + (pick(line) ?? 0n), 0n);
+    const delta = sum((line) => { const d = countDifference(line); return d === null ? null : BigInt(d); });
+    const value = sum((line) => countValue(line, countDifference(line)));
+    const tr = node("tr", "");
+    tr.append(node("td", ""), node("td", ""), node("td", "Jami: " + lines.length + " ta"));
+    if (countGrouped()) {
+      const filled = lines.filter(filledActual);
+      const cell = (text, cls) => { const td = numCell(text); td.classList.add(...cls.split(" ").filter(Boolean)); return td; };
+      const groups = [
+        ["grp-book", sum((l) => BigInt(l.before)), sum((l) => times(l.before, l.cost)), sum((l) => times(l.before, linePrice(l)))],
+        ["", filled.reduce((t, l) => t + BigInt(Number(l.actual)), 0n), sum((l) => filledActual(l) ? times(Number(l.actual), l.cost) : null),
+          sum((l) => filledActual(l) ? times(Number(l.actual), linePrice(l)) : null)],
+        ["grp-diff", delta, value, sum((l) => times(countDifference(l), linePrice(l)))]];
+      for (const [cls, qty, cost, amount] of groups) {
+        tr.append(cell((cls === "grp-diff" && qty > 0n ? "+" : "") + qty, cls), cell(money(cost), cls), cell(money(amount), cls));
+      }
+      tr.append(node("td", ""));
+    } else {
+      const before = sum((line) => BigInt(line.before)), stock = sum((line) => line.cost == null ? null : BigInt(line.before) * BigInt(line.cost));
+      const actual = lines.filter((line) => line.actual !== null && line.actual !== "").reduce((total, line) => total + BigInt(Number(line.actual) || 0), 0n);
+      tr.append(numCell(revalue ? "" : String(before)), ...(revalue ? [] : [numCell(""), numCell(money(stock))]),
+        numCell(revalue ? "" : String(actual)), numCell(revalue ? "" : (delta > 0n ? "+" : "") + delta), numCell(money(value)), node("td", ""));
+    }
+    $("countDocFoot").replaceChildren(tr);
+  }
   function showCountLines() {
-    const editable = countDocument.state === "draft";
+    const editable = countDocument.state === "draft", grouped = countGrouped();
     const revalue = countDocument.mode === "revalue", writeoff = countDocument.mode === "writeoff";
-    const rows = [...countLines.values()].map((line) => {
-      const row = node("tr", "");
-      const fact = node("td", ""), diff = node("td", ""), value = node("td", ""), actions = node("td", "");
+    const query = $("countDocSearch").value.trim().toLowerCase();
+    showCountHead();
+    const rows = [...countLines.values()].map((line, index) => [line, index]).filter(([line]) =>
+      !query || line.name.toLowerCase().includes(query) || String(line.id).includes(query)).map(([line, index]) => {
+      const row = node("tr", ""), price = linePrice(line);
+      const tag = (td, cls) => { if (cls) td.classList.add(cls); return td; };
+      const fact = node("td", ""), diff = tag(numCell(""), grouped && "grp-diff"), value = tag(numCell(""), grouped && "grp-diff");
+      const factCost = numCell(""), factSum = numCell(""), diffSum = tag(numCell(""), "grp-diff"), actions = node("td", "");
       function update() {
         const delta = countDifference(line);
         diff.textContent = delta === null ? "—" : revalue ? money(delta) : (delta > 0 ? "+" : "") + delta;
+        diff.className = "num" + (grouped ? " grp-diff" : "") + (delta < 0 ? " count-diff-minus" : delta > 0 ? " count-diff-plus" : "");
         const amount = countValue(line, delta);
         value.textContent = amount === null ? "—" : money(amount);
+        if (grouped) {
+          const qty = filledActual(line) ? Number(line.actual) : null;
+          factCost.textContent = qty === null || line.cost == null ? "—" : money(times(qty, line.cost));
+          factSum.textContent = qty === null || price == null ? "—" : money(times(qty, price));
+          diffSum.textContent = delta === null || price == null ? "—" : money(times(delta, price));
+          diffSum.className = diff.className;
+        }
       }
       if (editable) {
         const input = node("input", "", "number");
@@ -3657,35 +3863,62 @@
         input.setAttribute("aria-label", line.name + (revalue ? " yangi tannarxi" : writeoff ? " chiqim miqdori" : " fakt miqdori"));
         input.oninput = () => {
           line.actual = input.value || null;
-          update(); showCountSummary();
+          update(); showCountSummary(); showCountFoot();
         };
+        // Sonini yozib Enter bosilsa qaytadan tovar qidiruviga (skanerga) qaytiladi
+        input.onkeydown = (event) => { if (event.key === "Enter") { event.preventDefault(); $("countDocProduct").focus(); } };
         fact.append(input);
         actions.append(button("Olib tashlash", () => { countLines.delete(line.id); showCountLines(); }));
-      } else fact.textContent = line.actual == null ? "—" : revalue ? money(line.actual) : line.actual;
-      row.append(node("td", line.name), node("td", revalue ? money(line.cost) : String(line.before)), fact, diff, value, actions);
+      } else { fact.textContent = line.actual == null ? "—" : revalue ? money(line.actual) : line.actual; fact.className = "num"; }
+      row.append(node("td", String(index + 1)), node("td", String(line.id)), node("td", line.name));
+      if (grouped) {
+        row.append(tag(numCell(String(line.before)), "grp-book"),
+          tag(numCell(line.cost == null ? "—" : money(times(line.before, line.cost))), "grp-book"),
+          tag(numCell(price == null ? "—" : money(times(line.before, price))), "grp-book"),
+          fact, factCost, factSum, diff, value, diffSum, actions);
+      } else {
+        row.append(numCell(revalue ? money(line.cost) : String(line.before)),
+          ...(revalue ? [] : [numCell(line.cost == null ? "—" : money(line.cost)),
+            numCell(line.cost == null ? "—" : money(BigInt(line.before) * BigInt(line.cost)))]),
+          fact, diff, value, actions);
+      }
       update();
       return row;
     });
     $("countDocItems").replaceChildren(...rows);
-    showCountSummary();
+    showCountSummary(); showCountFoot();
+  }
+  $("countDocSearch").oninput = () => showCountLines();
+  // YesPOS hujjat sarlavhasi: ID, oçilgan / yopilgan vaqti, kassa, holat, qatorlar
+  function showCountCards() {
+    const doc = countDocument;
+    $("countDocCards").replaceChildren(...[["Hujjat", doc.version ? "№" + doc.id.slice(0, 8).toUpperCase() : "Yangi"],
+      ["Turi", warehouseKinds[doc.mode]], ["Holat", warehouseStates[doc.state]],
+      ["Kassa", registerName(doc.register)], ["Sana", doc.updated_at ? dateTime(doc.updated_at) : "—"],
+      ["Yopilgan", doc.confirmed_at ? dateTime(doc.confirmed_at) : "Yopilmagan"],
+      ["Xodim", doc.payload?.staff?.name || (doc.version ? "Administrator" : staff?.name || "Administrator")],
+      ...(doc.mode === "count" ? [["Narx turi", doc.price_type === "wholesale" ? "Ulgurji narx" : "Çakana narx"]] : [])].map(([k, v]) => {
+      const card = node("div", ""); card.append(node("span", k), node("strong", v)); return card;
+    }));
   }
   function countLine(product) {
     return {id: product.id, name: product.name, revision: product.revision,
-      before: product.physical ?? 0, cost: product.avg_cost, actual: null};
+      before: product.physical ?? 0, cost: product.avg_cost, price: countPriceOf(product), actual: null};
   }
-  function openCountDocument(doc = null, mode = "count") {
-    countDocument = doc ? {...doc, mode: doc.payload.mode || "count"} : {id: uid(), register, version: 0, state: "draft", mode};
+  function openCountDocument(doc = null, mode = "count", head = {}) {
+    countDocument = doc ? {...doc, mode: doc.payload.mode || "count", price_type: doc.payload.price_type || "retail"} :
+      {id: uid(), register, version: 0, state: "draft", mode, price_type: head.price_type || "retail", payload: {}};
     countLines = new Map((doc?.items || []).map((line) => [line.id, line]));
     const editable = countDocument.state === "draft";
     $("countDocsPanel").hidden = true; $("countDocForm").hidden = false;
-    $("countDocNote").value = doc?.payload.note || ""; $("countDocNote").readOnly = !editable;
+    $("countDocNote").value = doc?.payload.note || head.note || ""; $("countDocNote").readOnly = !editable;
     $("countDocTitle").textContent = warehouseKinds[countDocument.mode] + " · " + warehouseStates[countDocument.state];
-    $("countBeforeLabel").textContent = countDocument.mode === "revalue" ? "Eski tannarx" : "Hisobda";
-    $("countActualLabel").textContent = {count: "Fakt", writeoff: "Chiqim donasi", revalue: "Yangi tannarx"}[countDocument.mode];
     $("countDocsError").textContent = "";
     $("countDocTools").hidden = $("countDocSave").hidden = $("countDocRefresh").hidden = !editable;
     $("countDocExport").hidden = countDocument.state !== "confirmed";
-    $("countDocProduct").value = "";
+    $("countDocConfirm").hidden = !editable;
+    $("countDocProduct").value = ""; $("countDocSearch").value = ""; $("countAskQty").closest("label").hidden = countDocument.mode === "revalue";
+    showCountCards();
     if (editable) {
       $("supProducts").replaceChildren(...products.map((p) => new Option("", p.name + " · SKU " + p.id)));
       const names = [...new Set(products.map((p) => p.kategoriya).filter(Boolean))];
@@ -3694,7 +3927,21 @@
     showCountLines();
   }
   $("countsBtn").onclick = () => { $("countsDialog").showModal(); loadCountDocuments(); };
-  $("newCountDoc").onclick = () => openCountDocument();
+  // YesPOS «Yaratish» → «Yangi inventarizatsiya hujjati»: sana, kassa, narx turi, eslatma (qaysi bölim)
+  $("newCountDoc").onclick = () => {
+    $("countNewDate").value = new Date().toLocaleDateString("uz-UZ", {day: "2-digit", month: "2-digit", year: "numeric"});
+    $("countNewRegister").value = registerName(register);
+    $("countNewPrice").value = "retail"; $("countNewNote").value = "";
+    $("countNewDialog").showModal(); $("countNewNote").focus();
+  };
+  $("countNewForm").onsubmit = (event) => {
+    event.preventDefault();
+    const head = {price_type: $("countNewPrice").value, note: $("countNewNote").value.trim()};
+    if (!head.note) { $("countNewNote").reportValidity(); return; }
+    $("countNewDialog").close();
+    openCountDocument(null, "count", head);
+    $("countDocProduct").focus();
+  };
   $("newWriteoffDoc").onclick = () => openCountDocument(null, "writeoff");
   $("newRevalueDoc").onclick = () => openCountDocument(null, "revalue");
   $("countDocBack").onclick = loadCountDocuments;
@@ -3704,9 +3951,15 @@
     if (countLines.size >= 1000 && !countLines.has(product.id)) {
       $("countDocsError").textContent = "Bir hujjatga 1000 tagacha mahsulot kiritiladi."; return;
     }
-    if (!countLines.has(product.id)) countLines.set(product.id, countLine(product));
-    $("countDocsError").textContent = ""; $("countDocProduct").value = ""; showCountLines();
-    $("countDocProduct").focus();
+    // YesPOS: skanerlangan tovar jadval tepasiga çiqadi; «Sonini sörash» öçiq bölsa 1 dona, qayta skanerlansa +1
+    const ask = $("countAskQty").checked || countDocument.mode === "revalue";
+    const line = countLines.get(product.id) || countLine(product);
+    if (!ask) line.actual = String((filledActual(line) ? Number(line.actual) : 0) + 1);
+    countLines.delete(product.id);
+    countLines = new Map([[product.id, line], ...countLines]);
+    $("countDocsError").textContent = ""; $("countDocProduct").value = ""; $("countDocSearch").value = ""; showCountLines();
+    const first = $("countDocItems").querySelector("input");
+    if (ask && first) { first.focus(); first.select(); } else $("countDocProduct").focus();
   };
   $("countDocProduct").onkeydown = (event) => {
     if (event.key === "Enter") { event.preventDefault(); $("countDocAdd").click(); }
@@ -3733,6 +3986,12 @@
       $("countDocsError").textContent = changed ? changed + " ta mahsulot yangilandi. Qiymatlarni qayta kiriting." : "Qoldiq o‘zgarmagan.";
     } catch (error) { $("countDocsError").textContent = error.message; }
   };
+  function saveCountDocument() {
+    return api("warehouse-docs", {id: countDocument.id, register: countDocument.register,
+      version: countDocument.version, kind: "count", mode: countDocument.mode, note: $("countDocNote").value,
+      ...(countDocument.mode === "count" ? {price_type: countDocument.price_type} : {}),
+      items: [...countLines.values()].map(({id, actual, revision}) => ({id, actual, revision}))});
+  }
   $("countDocForm").onsubmit = async (event) => {
     event.preventDefault();
     if (countDocument.state !== "draft") return;
@@ -3740,20 +3999,49 @@
     const submit = event.submitter;
     submit.disabled = true;
     try {
-      await api("warehouse-docs", {id: countDocument.id, register: countDocument.register,
-        version: countDocument.version, kind: "count", mode: countDocument.mode, note: $("countDocNote").value,
-        items: [...countLines.values()].map(({id, actual, revision}) => ({id, actual, revision}))});
+      await saveCountDocument();
       await loadCountDocuments();
       notice("Ombor qoralamasi saqlandi.");
     } catch (error) { $("countDocsError").textContent = error.message; }
     finally { submit.disabled = false; }
   };
+  // YesPOS: hujjat içidagi «Tasdiqlaş» — avval saqlaydi, keyin tasdiqlaydi va tasdiqlangan hujjatni oçadi
+  $("countDocConfirm").onclick = async (event) => {
+    const control = event.currentTarget;
+    if (countDocument.state !== "draft") return;
+    if (!countLines.size) { $("countDocsError").textContent = "Kamida bitta mahsulot qöşing."; return; }
+    if (!$("countDocNote").reportValidity()) return;
+    const filled = [...countLines.values()].filter((line) => line.actual !== null && line.actual !== "").length;
+    const question = countDocument.mode === "revalue" ? "Tannarxlar yangilansinmi?" :
+      filled + " ta qator böyiça ombor qoldiği yangilanadi" + (filled < countLines.size ? " (" + (countLines.size - filled) +
+      " ta böş qator özgarmaydi)" : "") + ".\n\nDiqqat: tasdiqlangan hujjatni qayta tahrirlab ham, öçirib ham bölmaydi. Tasdiqlansinmi?";
+    if (!(await ask(question, "Tasdiqlaş"))) return;
+    control.disabled = true; $("countDocsError").textContent = "";
+    try {
+      const saved = await saveCountDocument();
+      countDocument.version = saved.version;
+      const done = await api("warehouse-docs/" + saved.id + "/confirm", {version: saved.version});
+      notice("Tasdiqlandi!");
+      await load().catch(() => {}); loadShift();
+      openCountDocument(done);
+    } catch (error) { $("countDocsError").textContent = error.message; }
+    finally { control.disabled = false; }
+  };
   $("countDocExport").onclick = () => {
     const revalue = countDocument.mode === "revalue";
-    const header = ["Mahsulot", $("countBeforeLabel").textContent, $("countActualLabel").textContent, "Farq", "Qiymat farqi"];
+    const grouped = countGrouped();
+    const header = grouped ? ["Kod", "Mahsulot", "Hisobda miqdor", "Hisobda tannarx", "Hisobda summa", "Haqiqatda miqdor",
+      "Haqiqatda tannarx", "Haqiqatda summa", "Farq miqdor", "Farq tannarx", "Farq summa"] :
+      ["Mahsulot", revalue ? "Eski tannarx" : "Hisobda", countDocument.mode === "writeoff" ? "Çiqim donasi" : "Yangi tannarx", "Farq", "Qiymat farqi"];
     const rows = [...countLines.values()].map((line) => {
       const delta = countDifference(line);
       const name = /^[\s]*[=+@-]/.test(line.name) ? "'" + line.name : line.name;
+      if (grouped) {
+        const price = linePrice(line), qty = filledActual(line) ? Number(line.actual) : null;
+        return [line.id, name, line.before, times(line.before, line.cost), times(line.before, price), qty,
+          qty === null ? null : times(qty, line.cost), qty === null ? null : times(qty, price), delta,
+          countValue(line, delta), times(delta, price)];
+      }
       return [name, revalue ? line.cost : line.before, line.actual, delta, countValue(line, delta)];
     });
     const csv = [header, ...rows].map((row) => row.map((cell) =>
@@ -4259,6 +4547,7 @@
   function goodsClose(id) {
     goodsTabs = goodsTabs.filter((t) => t.id !== id);
     if (id === "card") goodsCard = null;
+    if (id === "history") { histProduct = null; histRun++; }
     if (goodsActive === id) goodsActive = goodsTabs.some((t) => t.id === "list") ? "list" : goodsTabs.at(-1).id;
     renderGoods();
   }
@@ -4275,6 +4564,7 @@
     }));
     $("goodsMenu").hidden = goodsActive !== "menu"; $("goodsList").hidden = goodsActive !== "list";
     $("goodsCats").hidden = goodsActive !== "cats"; goodsCardForm.hidden = goodsActive !== "card";
+    $("goodsHistory").hidden = goodsActive !== "history";
     if (goodsActive === "list") renderGoodsList();
     if (goodsActive === "cats") renderGoodsCats();
   }
@@ -4304,6 +4594,122 @@
       return item;
     }));
   }
+  // ===== Tovar tarixi (YesPOS «Tovar tarixi» videosi): ↺ → yangi yorliq, davr, harakatlar jadvali =====
+  const HIST_COLUMNS = [["ref", "Hujjat"], ["type", "Operatsiya turi"], ["register", "Kassa"], ["date", "Sana"],
+    ["time", "Vaqt"], ["before", "Oldingi"], ["delta", "Miqdori"], ["after", "Keyin"], ["cost", "Tannarxi"], ["price", "Narxi"]];
+  const HIST_COLUMNS_KEY = "asmo-pos-history-columns";
+  const HIST_TYPES = {initial: "Boşlanğiç qoldiq", receive: "Kirim", supply: "Ta’minotçidan kirim", sale: "Sotuv",
+    shop: "Telegram sotuvi", return: "Mijoz qaytardi", supreturn: "Ta’minotçiğa qaytariş", count: "Sanoq",
+    writeoff: "Hisobdan çiqariş", revalue: "Qayta baholaş", admin: "Admin panel"};
+  let histHidden = new Set(JSON.parse(localStorage.getItem(HIST_COLUMNS_KEY) || "[]"));
+  let histProduct = null, histRun = 0, histPreset = "7days", histFrom = "", histTo = "";
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const weekStart = (d) => addDays(d, -((d.getDay() + 6) % 7));   // dushanba
+  const HIST_PRESETS = [
+    ["today", "Bugun", () => { const t = new Date(); return [t, t]; }],
+    ["yesterday", "Keça", () => { const y = addDays(new Date(), -1); return [y, y]; }],
+    ["week", "Şu hafta", () => { const t = new Date(); return [weekStart(t), t]; }],
+    ["lastweek", "Ötgan hafta", () => { const s = addDays(weekStart(new Date()), -7); return [s, addDays(s, 6)]; }],
+    ["7days", "Ötgan 7 kun", () => { const t = new Date(); return [addDays(t, -7), t]; }],
+    ["month", "Şu oy", () => { const t = new Date(); return [new Date(t.getFullYear(), t.getMonth(), 1), t]; }],
+  ];
+  function histSetPreset(key) {
+    const [from, to] = HIST_PRESETS.find(([k]) => k === key)[2]();
+    histPreset = key; histFrom = isoDay(from); histTo = isoDay(to);
+  }
+  const dmy = (d) => String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
+  const shortDay = (iso) => dmy(new Date(iso + "T00:00:00"));
+  function histRangeLabel() { $("histRangeText").textContent = shortDay(histFrom) + " dan " + shortDay(histTo) + " gaça"; }
+  function openHistory(p) {
+    histProduct = p; histSetPreset("7days");
+    goodsOpen("history", "Tovar tarixi: " + p.name);
+    $("histName").textContent = p.name; $("histUnit").textContent = UNIT_NAMES[p.unit] || p.unit || "Dona";
+    $("histId").textContent = p.id;
+    loadGoodsHistory();
+  }
+  function renderHistHead() {
+    $("histHead").replaceChildren(node("th", "№"), ...HIST_COLUMNS.filter(([k]) => !histHidden.has(k)).map(([k, t]) => {
+      const th = node("th", t); if (["ref", "type", "register", "date", "time"].includes(k)) th.className = "l"; return th;
+    }));
+  }
+  async function loadGoodsHistory() {
+    const run = ++histRun, p = histProduct;
+    histRangeLabel(); renderHistHead();
+    const cols = HIST_COLUMNS.length + 1 - histHidden.size;
+    const note = (text) => { const tr = node("tr", ""); tr.className = "note"; const td = node("td", text); td.colSpan = cols; tr.append(td); return tr; };
+    $("histBody").replaceChildren(note("Yuklanmoqda…")); $("histFoot").textContent = "";
+    const all = [];
+    let before = 0, more = false;
+    try {
+      do {
+        const query = new URLSearchParams({start: histFrom, end: histTo, size: "500"});
+        if (before) query.set("before", before);
+        const data = await api("products/" + p.id + "/movements?" + query);
+        if (run !== histRun) return;
+        all.push(...data.movements); before = data.next;
+        more = Boolean(before) && all.length >= 5000;
+      } while (before && !more);
+    } catch (error) {
+      if (run === histRun) $("histBody").replaceChildren(note(error.message));
+      return;
+    }
+    all.reverse();   // YesPOS kabi: eskisi tepada
+    const shown = HIST_COLUMNS.filter(([k]) => !histHidden.has(k));
+    $("histBody").replaceChildren(...(all.length ? all.map((m, index) => {
+      const at = new Date(m.created_at * 1000);
+      const values = {
+        ref: m.ref ? String(m.ref).slice(0, 8).toUpperCase() : "—", type: HIST_TYPES[m.type] || m.type,
+        register: m.register ? registerName(m.register) : "—",
+        date: dmy(at),
+        time: at.toLocaleTimeString("uz-UZ", {hour12: false}), before: plain(m.before),
+        delta: (m.delta > 0 ? "+ " : "- ") + plain(Math.abs(m.delta)), after: plain(m.actual),
+        cost: plain(m.cost), price: plain(m.price)};
+      const row = node("tr", ""); row.className = m.delta > 0 ? "plus" : m.delta < 0 ? "minus" : "";
+      row.append(node("td", String(index + 1)), ...shown.map(([k]) => {
+        const td = node("td", values[k]); if (["ref", "type", "register", "date", "time"].includes(k)) td.className = "l"; return td;
+      }));
+      return row;
+    }) : [note("Bu davrda harakat yöq. Sana oraliğini kengaytiring.")]));
+    $("histFoot").textContent = all.length + " ta harakat" + (more ? " (birinçi 5000 tasi körsatildi, davrni toraytiring)" : "");
+  }
+  $("histPresets").replaceChildren(...HIST_PRESETS.map(([key, title]) => {
+    const b = button(title, () => {
+      histSetPreset(key); $("histStart").value = histFrom; $("histEnd").value = histTo; histPresetMark();
+    });
+    b.dataset.preset = key; return b;
+  }));
+  function histPresetMark() {
+    $("histPresets").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === histPreset)));
+  }
+  function histRangeToggle(open) {
+    $("histRange").hidden = !open; $("histRangeBtn").setAttribute("aria-expanded", String(open));
+    if (open) { $("histStart").value = histFrom; $("histEnd").value = histTo; $("histRangeError").textContent = ""; histPresetMark(); }
+  }
+  $("histRangeBtn").onclick = () => histRangeToggle($("histRange").hidden);
+  $("histCancel").onclick = () => histRangeToggle(false);
+  for (const id of ["histStart", "histEnd"]) $(id).oninput = () => { histPreset = ""; histPresetMark(); };
+  $("histRange").onsubmit = (event) => {
+    event.preventDefault();
+    const from = $("histStart").value, to = $("histEnd").value;
+    if (!from || !to || from > to) { $("histRangeError").textContent = "Boşlaniş sanasi tugaş sanasidan oldin bölsin."; return; }
+    histFrom = from; histTo = to; histRangeToggle(false);
+    if (histProduct) loadGoodsHistory();
+  };
+  $("histColumnsBtn").onclick = () => {
+    const pop = $("histColumns"), open = pop.hidden;
+    pop.hidden = !open; $("histColumnsBtn").setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    pop.replaceChildren(...HIST_COLUMNS.map(([key, title]) => {
+      const label = node("label", ""), box = document.createElement("input");
+      box.type = "checkbox"; box.checked = !histHidden.has(key);
+      box.onchange = () => {
+        box.checked ? histHidden.delete(key) : histHidden.add(key);
+        localStorage.setItem(HIST_COLUMNS_KEY, JSON.stringify([...histHidden]));
+        if (histProduct) loadGoodsHistory();
+      };
+      label.append(box, title); return label;
+    }));
+  };
   function renderGoodsCategoryOptions() {
     const select = $("goodsCategory"), chosen = select.value, names = goodsCategories();
     select.replaceChildren(new Option("Toifa: barçasi", ""), ...names.map((n) => new Option(n, n)));
@@ -4338,8 +4744,8 @@
           cell = node("td", ""); cell.className = "acts l";
           const info = button("i", () => showDetail(p)); info.title = "Ombor, kirim va QR"; info.setAttribute("aria-label", p.name + ": ombor va QR");
           const price = button("$", () => goodsEdit(p, true)); price.title = "Narxni özgartiriş"; price.setAttribute("aria-label", p.name + ": narx");
-          const history = button("↺", async () => { await showDetail(p); $("priceDetails").open = true; });
-          history.title = "Narx tarixi"; history.setAttribute("aria-label", p.name + ": narx tarixi");
+          const history = button("↺", () => openHistory(p));
+          history.title = "Tovar tarixi"; history.setAttribute("aria-label", p.name + ": tovar tarixi");
           cell.append(info, price, history);
         } else if (key === "pick") {
           cell = node("td", ""); const box = document.createElement("input"); box.type = "checkbox";

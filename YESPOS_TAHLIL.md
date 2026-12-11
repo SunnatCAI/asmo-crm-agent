@@ -143,7 +143,7 @@ Manba — 2026-12-09 dagi `ChatExport_2026-12-09` eksporti. 34 ta MP4 faylning u
 | **22. Tannarxni qayta narxlash** (33), 00:57–01:26, 02:23–04:03, 04:17–05:00 | Ombordan qayta narxlash buyrug‘i ochiladi. Narx turi tanlanadi, tovarlar qo‘shiladi, eski/yangi tannarx va marja ko‘rinadi. Tannarx va marja maydonlari o‘zaro qayta hisoblanadi. Saqlashdan so‘ng hujjat faollashtiriladi. | ASMO kirimdan o‘rtacha tannarx hisoblaydi. Kirimsiz qayta baholash, saqlangan qoldiq qiymatiga ta’sir va sababli tasdiq alohida kerak. |
 | **23. Sotuv narxini tahrirlash** (34), 01:04–01:36 | Tovar ro‘yxatida narx katagi bosiladi, yangi sotuv narxi yozilib saqlanadi. Marja yangi sotuv narxi bo‘yicha o‘zgaradi. | ASMO mahsulot oynasida narxni tahrirlash va chakana narx tarixi bor. Ro‘yxat katagidan tez tahrirlash va xodim huquqini bog‘lash qolgan. |
 | **24. Kategoriya va ommaviy biriktirish** (35), 00:45–01:44, 02:14–02:59 | Kategoriya nomi, ota kategoriya, ruxsatli filial va ko‘rinish parametrlari saqlanadi. Tovarlar ro‘yxatidan bir nechta qator belgilanib, hammasiga bitta kategoriya biriktiriladi. | ASMO katalogida yakka kategoriya va filtr bor. Kategoriya daraxti, nomini bitta joydan tahrirlash va ommaviy biriktirish qolgan. |
-| **25. Tovar harakati** (36), 00:46–02:18 | Tovar qidirilib harakat tarixi ochiladi. Sana oralig‘i bo‘yicha hujjat, amal turi, filial, oldingi qoldiq, harakat, yangi qoldiq, tannarx va narx ko‘riladi. | ASMO mahsulot bo‘yicha harakatlarni ko‘rsatadi. Barcha harakatlarga oldingi/keyingi qoldiq va hujjat havolasi, sana/amal filtri qo‘shilishi kerak. |
+| **25. Tovar harakati** (36), 00:46–02:18 | Tovar qidirilib harakat tarixi ochiladi. Sana oralig‘i bo‘yicha hujjat, amal turi, filial, oldingi qoldiq, harakat, yangi qoldiq, tannarx va narx ko‘riladi. | **Qilindi (2026-12-11):** Tovarlar ro‘yxatidagi ↺ «Tovar tarixi» yorlig‘ini ochadi (pastdagi bo‘limga qarang). |
 | **26. Ko‘p mahsulotli inventarizatsiya** (39), 00:29–01:13, 01:43–02:41, 02:56–04:09 | Yangi sanoq hujjatiga sana, filial, narx turi va izoh kiritiladi. Har qatorda tizim va fakt soni, summalar va tafovut ko‘rinadi. Qoralamani tekshirgach tasdiqlash va eksport mavjud. | ASMO bir mahsulotni sanaydi va qoldiq o‘zgargan bo‘lsa eskirgan sanoqni rad etadi. Hujjat bo‘yicha saqlash, tafovut, tasdiqlash va eksport qolgan. |
 | **27. Sanalmagan tovarlar** (40), 00:29–01:56, 02:10–02:54 | Tasdiqlangan sanoq hujjatlari belgilanadi. «Sanalmagan tovarlar» orqali tanlangan hujjatlarda uchramagan tovarlar uchun alohida qoralama yaratiladi. Unda tizim qoldig‘i fakt bilan taqqoslanadi va keyin tasdiqlanadi. | Ombor doirasi aniq berilishi kerak. Sanalmagan mahsulot «nol sanaldi»dan alohida turadi. Qoldiq faqat ko‘rib chiqilib tasdiqlangach o‘zgaradi. |
 | **28. O‘rtacha tannarx** (41), 00:28–01:38, 02:06–03:30 | Ikki kirim bir SKU qoldig‘ida birlashadi. Misolda 10 × 1 000 va 10 × 1 100 jami 21 000 so‘m, 20 donaga bo‘linganda o‘rtacha tannarx 1 050 so‘m. | ASMO vaznli o‘rtacha tannarxni hisoblaydi. Kasrli kg va tannarx aniqligi uchun shu nazorat misoli alohida takrorlanadi. |
@@ -218,3 +218,33 @@ Hali farq qiladiganlar (keyingi bosqich uchun):
 - Tranzaksiya yaratish (15): Xarajat / Kirim / Inkassatsiya / Klient yorliqlari, mijoz qarzini to'lov turi bilan yopish. ASMO'da `cashDialog` va nasiyalar alohida.
 - Humo, Uzum Bank, Bonus to'lov turlari va "1 USD = … so'm" kursi: ASMO serverida bunday to'lov turlari yo'q, qo'shilmadi.
 - Veb-panel (app.yespos.uz): ochiq sahifalar yorliqlari (×), ro'yxat sahifalarida "Yaratish", filtrlar, yig'indi satri, rangli holat belgilari.
+
+## Video tahlillari (`yespos_tahlil/<mavzu>/`)
+
+Har video uchun alohida papka: `hisobot.html` (YesPOS va ASMO ekranlari yonma-yon), `screens.json`, `timeline.md`,
+`transcript.srt`. Video, audio va to‘liq o‘lchamli PNG kadrlar git'ga kirmaydi. Kod o‘zgarishidan oldingi fayllar
+`yespos_tahlil/backup/<mavzu>/` da.
+
+| Papka | Video mavzusi | Holat |
+|---|---|---|
+| `mxik` | MXIK kiritish, Tovarlar bo‘limi | Qilindi, serverda |
+| `ortacha_tannarx` | O‘rtacha tannarx, kirim hujjati | Qilindi, serverda |
+| `inventarizatsiya` | Ko‘p mahsulotli inventarizatsiya hujjati | Qilindi, serverda |
+| `mavjud_bolmagan` | «Sanalmagan tovarlar» hujjati | Qilindi, serverda |
+| `tovar_tarixi` | Tovar harakati tarixi (video `0707 (3).mp4`) | Qilindi, 2026-12-11 17:13 da serverga ko‘chirildi |
+
+## Tovar tarixi (2026-12-11)
+
+YesPOS: Tovarlar → qidiruvga nom yoki shtrix-kod → qator boshidagi soat belgisi → «Tovar tarixi» sahifasi.
+ASMO’da shunday qilindi:
+- **↺ tugmasi** Tovarlar ro‘yxatida endi «Tovar tarixi: <nomi>» yorlig‘ini ochadi. Narx tarixi tovar kartasida qoldi.
+- **Sahifa:** tepada Tovar, Ölçov va Artikul kartalari; jadval ustunlari №, Hujjat, Operatsiya turi, Kassa (YesPOS’da
+  Filial), Sana, Vaqt, Oldingi, Miqdori, Keyin, Tannarxi, Narxi. Kirim qatori yashil, chiqim qizil, eskisi tepada.
+  «Körsatiş / Yaşiriş» ustunlarni yashiradi (`localStorage`: `asmo-pos-history-columns`). Bir yo‘la 5000 tagacha harakat.
+- **Sana oraliği:** Bugun, Keça, Şu hafta, Ötgan hafta, Ötgan 7 kun (ochilganda shu), Şu oy va Dan/Gaça maydonlari.
+  YesPOS’dagi katta taqvim o‘rniga brauzer sana maydoni. Davr 366 kundan oshmaydi (server qoidasi).
+- **Server:** `Inventory.movement_history` har harakatga `ref` (chek, qaytarish yoki hujjat raqami) va `price`
+  (sotuvda chekdagi narx, boshqalarida o‘sha paytdagi chakana narx, `catalog_price_changes` dan) qo‘shadi.
+  `GET /api/products/{id}/movements` endi `size` (1–500) qabul qiladi. Test: `bot.yespos_test` → `test_product_history_price_and_document`.
+- Kod: `web/pos.html` (`#goodsHistory`, `openHistory`, `loadGoodsHistory`), `bot/inventory.py` (`_price_at`), `bot/pos.py`.
+

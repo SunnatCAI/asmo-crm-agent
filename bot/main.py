@@ -22,6 +22,7 @@ from .facebook import Facebook
 from .hudud import Hududlar
 from .instagram import Instagram
 from .kunlik import daily_report_loop
+from .bolimlar import tasnifla
 from .katalog import KATEGORIYALAR, ParseError, fmt_price, match_kategoriya, parse_caption, parse_narxlar
 from .report import build_report, last_week
 from .admin import Admin
@@ -507,14 +508,11 @@ async def on_staff_photo(m: Message) -> None:
         await worker.set_original(p.id, data)      # rasm o'zgartirilmay saqlanadi (EXIF + o'lcham)
     except Exception:
         log.exception("Katalog rasmiga ishlov berilmadi")
-    tavsif, kat = await agent.describe_product(data, "image/jpeg", p.name) if data else ("", "")
-    if tavsif:
-        store.catalog.set_tavsif(p.id, tavsif)
-    if kat:
-        store.catalog.set_kategoriya(p.id, kat)
+    r = await tasnifla(agent, store.catalog, p.id, data) if data else {}
+    tavsif = (store.catalog.get(p.id) or p).tavsif
     await reply.edit_text(reply.text.replace("🤖 AI rasmni o'rganmoqda...", "")
-                          + (f"🤖 AI tavsifi: {tavsif}\n📂 Bo'lim: {kat or 'Boshqa'}\n"
-                             f"(tuzatish: /tavsif {p.id} matn, /kategoriya {p.id} bo'lim)"
+                          + (f"🤖 AI tavsifi: {tavsif}\n📂 Bo'lim: {r.get('yol') or 'Boshqa'}\n"
+                             f"(tuzatish: /tavsif {p.id} matn, bo'lim va filtrlar: admin panel)"
                              if tavsif else "⚠️ AI rasmni tavsiflay olmadi, /tavsif bilan qo'lda yozing."))
 
 
@@ -812,7 +810,8 @@ async def start_webhook_server() -> web.AppRunner:
     app.add_routes(Shop(store.catalog, cfg.telegram_token, cfg.business_name, on_shop_order, on_app_ai,
                         qidiruv, store=store, hududlar=hududlar, on_register=on_shop_register).routes())
     app.add_routes(Admin(store=store, twenty=twenty, worker=worker, bot_token=cfg.telegram_token,
-                         bilim_dir=cfg.bilim_dir, timezone=cfg.timezone, describe=agent.describe_product,
+                         bilim_dir=cfg.bilim_dir, timezone=cfg.timezone,
+                         tasnif=lambda pid, data, majbur=False: tasnifla(agent, store.catalog, pid, data, majbur=majbur),
                          send_file=send_admin_file).routes())
     if ig:
         app.add_routes(ig.routes(ig_on_message, ig_on_comment))
