@@ -115,6 +115,8 @@ Bot Threads'da birinchi ishga tushganda eski javoblarga javob bermaydi, faqat ke
   3. **Business Verification**.
 
   Bunga Privacy Policy havolasi va botning ishlashini ko'rsatuvchi qisqa video kerak bo'ladi. Meta bir necha kundan bir necha haftagacha tekshiradi.
-- **Tunnel manzili** kompyuter qayta ishga tushganda o'zgaradi. Shunda Instagram va Facebook webhook'larida Callback URL'ni yangilash kerak bo'ladi. Doimiy manzil uchun server yoki o'z domeningiz kerak.
+- **Tunnel manzili** kompyuter qayta ishga tushganda o'zgaradi. Bot buni har daqiqada tekshiradi va Meta ilovasidagi
+  Instagram/Facebook Callback URL'ini o'zi yangilaydi (`bot/meta_webhook.py`, `FACEBOOK_APP_ID` va
+  `FACEBOOK_APP_SECRET` bilan). Logda «Meta webhook manzili yangilandi» chiqadi. Doimiy manzil uchun o'z domeningiz kerak.
 - **24 soat qoidasi.** Instagram va Messenger'da bot mijozga faqat mijoz oxirgi marta yozganidan keyingi 24 soat ichida javob bera oladi.
 - **Facebook'da mijoz ismi** ko'rinishi uchun Meta'dan "Business Asset User Profile Access" ruxsati kerak. Busiz mijoz CRM'da "Facebook mijoz" deb yoziladi.

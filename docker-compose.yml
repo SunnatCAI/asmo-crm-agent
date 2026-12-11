@@ -1,6 +1,20 @@
 name: crm-agent
 
 services:
+  pos:
+    profiles: ["pos"]
+    build: .
+    command: ["python", "-m", "bot.pos"]
+    environment:
+      DB_PATH: /data/agent.db
+      POS_HOST: 0.0.0.0
+      POS_PASSWORD: ${POS_PASSWORD:-}
+    ports:
+      - "${POS_BIND_IP:-127.0.0.1}:8090:8090"
+    volumes:
+      - agent-data:/data
+    restart: unless-stopped
+
   agent:
     build: .
     env_file: .env

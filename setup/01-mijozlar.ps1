@@ -9,6 +9,7 @@ Add-TwentyField $p 'manba' 'SELECT' 'Manba' 'IconArrowsJoin' -Options (New-Selec
 Add-TwentyField $p 'mijozTuri' 'SELECT' 'Mijoz turi' 'IconUserCircle' -Options (New-SelectOptions @(
     "Bog'cha=BOGCHA", 'Maktab=MAKTAB', 'Shaxsiy=SHAXSIY', 'Tashkilot=TASHKILOT'))
 Add-TwentyField $p 'izoh' 'TEXT' 'Izoh' 'IconNotes'
+Add-TwentyField $p 'manzil' 'TEXT' 'Manzil' 'IconMapPin'
 
 Write-Output "Tashkilotlar (company):"
 $c = Get-TwentyObject 'company'

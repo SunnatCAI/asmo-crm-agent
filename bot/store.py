@@ -31,6 +31,31 @@ CREATE TABLE IF NOT EXISTS staff_messages (
     staff_message_id INTEGER PRIMARY KEY,
     chat_key TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY,
+    ism TEXT NOT NULL,
+    familiya TEXT NOT NULL,
+    telefon TEXT NOT NULL,
+    viloyat TEXT NOT NULL,
+    tuman TEXT NOT NULL,
+    mahalla TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS savat (            -- ilovadagi savatcha (serverda: "N kishi savatiga qo'shdi" uchun)
+    user_id INTEGER NOT NULL,
+    pid INTEGER NOT NULL,
+    qty INTEGER NOT NULL,
+    updated_at REAL NOT NULL,
+    PRIMARY KEY (user_id, pid)
+);
+CREATE INDEX IF NOT EXISTS savat_pid ON savat(pid, updated_at);
+CREATE TABLE IF NOT EXISTS istak (            -- istaklar (♡ bosilgan mahsulotlar)
+    user_id INTEGER NOT NULL,
+    pid INTEGER NOT NULL,
+    created_at REAL NOT NULL,
+    PRIMARY KEY (user_id, pid)
+);
 CREATE TABLE IF NOT EXISTS admins (
     user_id INTEGER PRIMARY KEY,
     name TEXT NOT NULL DEFAULT '',
@@ -45,6 +70,12 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(path)
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(admins)")}
+        if "rol" not in cols:   # eski bazalar: hamma mavjud yozuv admin bo'lib qoladi
+            self.db.execute("ALTER TABLE admins ADD COLUMN rol TEXT NOT NULL DEFAULT 'admin'")
+        if "manzil" not in {r[1] for r in self.db.execute("PRAGMA table_info(users)")}:
+            # yetkazish manzili (JSON: viloyat, tuman, mahalla, kocha); bo'sh bo'lsa ro'yxatdagi manzil ishlatiladi
+            self.db.execute("ALTER TABLE users ADD COLUMN manzil TEXT NOT NULL DEFAULT ''")
         self.db.commit()
         from .katalog import Catalog
         self.catalog = Catalog(self.db, path.parent / "katalog")
@@ -116,19 +147,103 @@ class Store:
         self.db.execute("INSERT OR REPLACE INTO kv VALUES(?,?)", (k, v))
         self.db.commit()
 
-    # Adminlar (Telegram user ID bo'yicha)
+    # Ilovada ro'yxatdan o'tgan foydalanuvchilar (Telegram user ID bo'yicha)
+    USER_FIELDS = ("ism", "familiya", "telefon", "viloyat", "tuman", "mahalla")
+
+    def get_user(self, user_id: int) -> dict | None:
+        row = self.db.execute(f"SELECT {', '.join(self.USER_FIELDS)} FROM users WHERE user_id=?", (user_id,)).fetchone()
+        return dict(zip(self.USER_FIELDS, row)) if row else None
+
+    def save_user(self, user_id: int, u: dict) -> None:
+        now = time.time()
+        self.db.execute(
+            "INSERT INTO users(user_id, ism, familiya, telefon, viloyat, tuman, mahalla, created_at, updated_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ism=excluded.ism, familiya=excluded.familiya, "
+            "telefon=excluded.telefon, viloyat=excluded.viloyat, tuman=excluded.tuman, mahalla=excluded.mahalla, "
+            "updated_at=excluded.updated_at",
+            (user_id, *(u[k] for k in self.USER_FIELDS), now, now))
+        self.db.commit()
+
+    # Yetkazish manzili
+    def get_manzil(self, user_id: int) -> dict | None:
+        row = self.db.execute("SELECT manzil FROM users WHERE user_id=?", (user_id,)).fetchone()
+        return json.loads(row[0]) if row and row[0] else None
+
+    def set_manzil(self, user_id: int, manzil: dict) -> None:
+        self.db.execute("UPDATE users SET manzil=? WHERE user_id=?", (json.dumps(manzil, ensure_ascii=False), user_id))
+        self.db.commit()
+
+    # Savatcha (ilova har o'zgarishda butun savatni yuboradi)
+    SAVAT_DAYS = 30   # shundan eski savatlar "savatiga qo'shdi" soniga kirmaydi
+
+    def set_savat(self, user_id: int, items: dict[int, int]) -> None:
+        now = time.time()
+        self.db.execute("DELETE FROM savat WHERE user_id=?", (user_id,))
+        self.db.executemany("INSERT INTO savat(user_id, pid, qty, updated_at) VALUES(?,?,?,?)",
+                            [(user_id, pid, qty, now) for pid, qty in items.items()])
+        self.db.commit()
+
+    def get_savat(self, user_id: int) -> dict[int, int]:
+        return dict(self.db.execute("SELECT pid, qty FROM savat WHERE user_id=?", (user_id,)).fetchall())
+
+    def savatdagilar(self, pid: int) -> int:
+        """Shu mahsulot so'nggi 30 kunda nechta odamning savatida turibdi."""
+        since = time.time() - self.SAVAT_DAYS * 86400
+        return self.db.execute("SELECT COUNT(*) FROM savat WHERE pid=? AND updated_at>?", (pid, since)).fetchone()[0]
+
+    # Istaklar
+    def istaklar(self, user_id: int) -> list[int]:
+        return [r[0] for r in self.db.execute("SELECT pid FROM istak WHERE user_id=? ORDER BY created_at DESC", (user_id,))]
+
+    def set_istak(self, user_id: int, pid: int, on: bool) -> None:
+        if on:
+            self.db.execute("INSERT OR IGNORE INTO istak(user_id, pid, created_at) VALUES(?,?,?)", (user_id, pid, time.time()))
+        else:
+            self.db.execute("DELETE FROM istak WHERE user_id=? AND pid=?", (user_id, pid))
+        self.db.commit()
+
+    def users(self) -> list[dict]:
+        """Ro'yxatdan o'tganlar, eng yangisi birinchi (Telegram nomi customers jadvalidan)."""
+        rows = self.db.execute(
+            f"SELECT u.user_id, {', '.join('u.' + k for k in self.USER_FIELDS)}, u.created_at, c.display "
+            "FROM users u LEFT JOIN customers c ON c.chat_key = 'tg:' || u.user_id ORDER BY u.created_at DESC").fetchall()
+        keys = ("user_id", *self.USER_FIELDS, "created_at", "telegram")
+        return [dict(zip(keys, r)) for r in rows]
+
+    # Panel jamoasi (Telegram user ID bo'yicha): rol "admin" (hammasi) yoki "xodim" (cheklangan bo'limlar)
+    ROLLAR = ("admin", "xodim")
+
+    def role(self, user_id: int) -> str | None:
+        row = self.db.execute("SELECT rol FROM admins WHERE user_id=?", (user_id,)).fetchone()
+        return row[0] if row else None
+
     def is_admin(self, user_id: int) -> bool:
-        return self.db.execute("SELECT 1 FROM admins WHERE user_id=?", (user_id,)).fetchone() is not None
+        return self.role(user_id) == "admin"
+
+    def is_staff(self, user_id: int) -> bool:
+        """Admin yoki xodim: panelni ocha oladi."""
+        return self.role(user_id) is not None
 
     def admins(self) -> list[dict]:
-        rows = self.db.execute("SELECT user_id, name, added_by, added_at FROM admins ORDER BY added_at").fetchall()
-        return [{"user_id": r[0], "name": r[1], "added_by": r[2], "added_at": r[3]} for r in rows]
+        rows = self.db.execute("SELECT user_id, name, added_by, added_at, rol FROM admins ORDER BY added_at").fetchall()
+        return [{"user_id": r[0], "name": r[1], "added_by": r[2], "added_at": r[3], "rol": r[4]} for r in rows]
 
-    def add_admin(self, user_id: int, name: str = "", added_by: int | None = None) -> None:
-        self.db.execute("INSERT INTO admins(user_id, name, added_by, added_at) VALUES(?,?,?,?) "
-                        "ON CONFLICT(user_id) DO UPDATE SET name=CASE WHEN excluded.name<>'' THEN excluded.name "
-                        "ELSE admins.name END", (user_id, name, added_by, time.time()))
+    def add_admin(self, user_id: int, name: str = "", added_by: int | None = None, rol: str = "admin") -> None:
+        """Qo'shadi yoki rolini o'zgartiradi (bor bo'lsa ism bo'sh kelsa eskisi qoladi)."""
+        if rol not in self.ROLLAR:
+            raise ValueError(rol)
+        self.db.execute("INSERT INTO admins(user_id, name, added_by, added_at, rol) VALUES(?,?,?,?,?) "
+                        "ON CONFLICT(user_id) DO UPDATE SET rol=excluded.rol, name=CASE WHEN excluded.name<>'' "
+                        "THEN excluded.name ELSE admins.name END", (user_id, name, added_by, time.time(), rol))
         self.db.commit()
+
+    def set_member_name(self, user_id: int, name: str) -> None:
+        """Ismi bo'sh bo'lsa Telegram'dagi ismini yozib qo'yadi (rol o'zgarmaydi)."""
+        self.db.execute("UPDATE admins SET name=? WHERE user_id=? AND name=''", (name, user_id))
+        self.db.commit()
+
+    def admin_count(self) -> int:
+        return self.db.execute("SELECT COUNT(*) FROM admins WHERE rol='admin'").fetchone()[0]
 
     def remove_admin(self, user_id: int) -> None:
         self.db.execute("DELETE FROM admins WHERE user_id=?", (user_id,))

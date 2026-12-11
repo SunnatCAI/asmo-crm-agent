@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from aiohttp import web
 
+from .inventory import Inventory, StockError
 from .katalog import KATEGORIYALAR, match_kategoriya
 from .report import build_report, last_week
 from .shop import InitDataError, clean, verify_init_data
@@ -33,27 +34,71 @@ def parse_price(raw) -> int | None:
     return int(digits) if digits else None
 
 
+def parse_qoldiq(raw) -> int | None:
+    """Omborda necha dona: bo'sh = hisoblanmaydi (None), aks holda 0..99999."""
+    digits = "".join(ch for ch in str(raw or "") if ch.isdigit())
+    return min(int(digits), 99_999) if digits else None
+
+
 def micros(field) -> int:
     return int((field or {}).get("amountMicros") or 0) // 1_000_000
 
 
+def users_xlsx(rows: list[dict], tz: str) -> bytes:
+    """Ro'yxatdan o'tganlar jadvali (.xlsx): sarlavha qalin, qotirilgan, filtrli."""
+    import io
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Mijozlar"
+    head = ["№", "Ism", "Familiya", "Telefon", "Viloyat", "Shahar / tuman", "Mahalla", "Telegram", "Telegram ID",
+            "Ro'yxatdan o'tgan"]
+    ws.append(head)
+    for i, r in enumerate(rows, 1):
+        ws.append([i, r["ism"], r["familiya"], f"+998{r['telefon']}", r["viloyat"], r["tuman"], r["mahalla"],
+                   r.get("telegram") or "", r["user_id"],
+                   datetime.fromtimestamp(r["created_at"], ZoneInfo(tz)).replace(tzinfo=None)])
+    fill = PatternFill("solid", fgColor="7B2FF7")
+    for c in ws[1]:
+        c.font = Font(bold=True, color="FFFFFF")
+        c.fill = fill
+        c.alignment = Alignment(vertical="center")
+    for c in ws["J"][1:]:
+        c.number_format = "dd.mm.yyyy hh:mm"
+    for col, w in zip("ABCDEFGHIJ", (5, 16, 18, 16, 24, 28, 26, 26, 14, 18)):
+        ws.column_dimensions[col].width = w
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
 class Admin:
     def __init__(self, *, store, twenty, worker, bot_token: str, bilim_dir: Path, timezone: str,
-                 describe: Callable[[bytes, str, str], Awaitable[tuple[str, str]]]):
+                 describe: Callable[[bytes, str, str], Awaitable[tuple[str, str]]],
+                 send_file: Callable[[int, bytes, str, str], Awaitable[None]] | None = None):
         self.store, self.catalog, self.twenty, self.worker = store, store.catalog, twenty, worker
+        self.inventory = Inventory(self.catalog)
         self.bot_token, self.bilim_dir, self.tz = bot_token, bilim_dir, timezone
         self.describe = describe
+        self.send_file = send_file      # (chat_id, fayl baytlari, fayl nomi, izoh): bot orqali yuborish
         self.tasks: set[asyncio.Task] = set()
 
     # ---------- Kirish ----------
-    def user(self, request: web.Request) -> dict:
+    def user(self, request: web.Request, faqat_admin: bool = False) -> dict:
+        """Telegram imzosini tekshiradi. Xodim ham o'tadi; faqat_admin=True bo'lsa faqat admin."""
         init = request.headers.get("X-Init-Data", "")
         try:
             u = verify_init_data(init, self.bot_token)
         except InitDataError as e:
             raise web.HTTPForbidden(text=f"Telegram tekshiruvi o'tmadi ({e})") from None
-        if not self.store.is_admin(int(u["id"])):
-            raise web.HTTPForbidden(text="Siz admin emassiz")
+        rol = self.store.role(int(u["id"]))
+        if rol is None:
+            raise web.HTTPForbidden(text="Siz admin yoki xodim emassiz")
+        if faqat_admin and rol != "admin":
+            raise web.HTTPForbidden(text="Bu bo'lim faqat adminlar uchun")
         return u
 
     def routes(self) -> list[web.RouteDef]:
@@ -71,6 +116,8 @@ class Admin:
             web.get(p + "/hisobot", self.report),
             web.get(p + "/bilim", self.bilim_get),
             web.post(p + "/bilim", self.bilim_set),
+            web.get(p + "/mijozlar", self.users),
+            web.post(p + "/mijozlar/excel", self.users_excel),
             web.get(p + "/adminlar", self.admins),
             web.post(p + "/adminlar", self.admin_add),
             web.post(p + "/adminlar/{uid:\\d+}/ochir", self.admin_remove),
@@ -82,10 +129,10 @@ class Admin:
             u = verify_init_data(init, self.bot_token)
         except InitDataError:
             return web.json_response({"admin": False})
-        ok = self.store.is_admin(int(u["id"]))
-        if ok:   # ismi ro'yxatda bo'lmasa, Telegram'dagi ismini yozib qo'yamiz
-            self.store.add_admin(int(u["id"]), " ".join(filter(None, [u.get("first_name"), u.get("last_name")])))
-        return web.json_response({"admin": ok, "id": u["id"], "kategoriyalar": KATEGORIYALAR,
+        rol = self.store.role(int(u["id"]))
+        if rol:   # ismi ro'yxatda bo'lmasa, Telegram'dagi ismini yozib qo'yamiz
+            self.store.set_member_name(int(u["id"]), " ".join(filter(None, [u.get("first_name"), u.get("last_name")])))
+        return web.json_response({"admin": rol is not None, "rol": rol, "id": u["id"], "kategoriyalar": KATEGORIYALAR,
                                   "bosqichlar": STAGES, "bilim": BILIM_FILES})
 
     def _bg(self, coro) -> None:
@@ -140,6 +187,8 @@ class Admin:
         kat = f.get("kategoriya", "")
         p = self.catalog.create(name, parse_price(f.get("narx")), (f.get("izoh") or "").strip()[:500],
                                 kat if kat in KATEGORIYALAR else "")
+        if f.get("qoldiq", "").strip():
+            p = self.catalog.set_qoldiq(p.id, parse_qoldiq(f.get("qoldiq")))
         self.catalog.set_photo_state(p.id, ishlov="jarayonda")
         self._bg(self._after_photo(p.id, photo, describe_too=True))
         return web.json_response({"ok": True, "product": self._product(p)})
@@ -157,6 +206,11 @@ class Admin:
                                        str(b.get("izoh", p.note)).strip()[:500],
                                        kat if kat in KATEGORIYALAR else match_kategoriya(kat),
                                        str(b.get("tavsif", p.tavsif)).strip()[:1000])
+        if "qoldiq" in b:   # bo'sh = hisoblanmaydi; son = sotuvga ochiq (band qilinganlarsiz)
+            try:
+                p = self.catalog.set_qoldiq(pid, parse_qoldiq(b.get("qoldiq")))
+            except ValueError as e:
+                return web.json_response({"ok": False, "error": str(e)}, status=409)
         return web.json_response({"ok": True, "product": self._product(p)})
 
     async def product_photo(self, request: web.Request) -> web.Response:
@@ -201,6 +255,7 @@ class Admin:
         except TwentyError as e:
             return web.json_response({"ok": False, "error": f"CRM bilan bog'lanib bo'lmadi: {e}"[:300]}, status=502)
         out = []
+        holds = self.inventory.hold_statuses()
         for o in data.get("data", {}).get("opportunities", []):
             pc = o.get("pointOfContact") or {}
             nm = pc.get("name") or {}
@@ -211,7 +266,8 @@ class Admin:
                         "qoldiq": micros(o.get("qoldiq")), "izoh": o.get("izoh") or "",
                         "mijoz": " ".join(filter(None, [nm.get("firstName"), nm.get("lastName")])),
                         "telefon": phone if ph.get("primaryPhoneNumber") else "",
-                        "telegram": pc.get("telegram") or "", "sana": o.get("createdAt") or ""})
+                        "telegram": pc.get("telegram") or "", "sana": o.get("createdAt") or "",
+                        "band": holds.get(o["id"])})
         return web.json_response({"ok": True, "orders": out})
 
     async def order_stage(self, request: web.Request) -> web.Response:
@@ -221,8 +277,17 @@ class Admin:
             return web.json_response({"ok": False, "error": "Buyurtma ID noto'g'ri"}, status=400)
         if stage not in dict(STAGES):
             return web.json_response({"ok": False, "error": "Bosqich noto'g'ri"}, status=400)
+        crm_id = request.match_info["oid"]
+        target = {"CUSTOMER": "fulfilled", "BEKOR": "cancelled"}.get(stage)
+        status = self.inventory.hold_statuses().get(crm_id)
+        if status and status["state"] in {"fulfilled", "cancelled"} and status["state"] != target:
+            return web.json_response({"ok": False, "error": "Buyurtma omborda yakunlangan."}, status=409)
         try:
-            await self.twenty.request("PATCH", f"/rest/opportunities/{request.match_info['oid']}", {"stage": stage})
+            if target:
+                self.inventory.change_hold(crm_id, target)
+            await self.twenty.request("PATCH", f"/rest/opportunities/{crm_id}", {"stage": stage})
+        except StockError as e:
+            return web.json_response({"ok": False, "error": str(e)}, status=409)
         except TwentyError as e:
             return web.json_response({"ok": False, "error": str(e)[:300]}, status=502)
         return web.json_response({"ok": True})
@@ -243,7 +308,7 @@ class Admin:
 
     # ---------- Bilim bazasi ----------
     async def bilim_get(self, request: web.Request) -> web.Response:
-        self.user(request)
+        self.user(request, faqat_admin=True)
         files = {}
         for name in BILIM_FILES:
             p = self.bilim_dir / name
@@ -251,7 +316,7 @@ class Admin:
         return web.json_response({"files": files})
 
     async def bilim_set(self, request: web.Request) -> web.Response:
-        u = self.user(request)
+        u = self.user(request, faqat_admin=True)
         b = await request.json()
         name, text = b.get("name"), str(b.get("text", ""))
         if name not in BILIM_FILES or len(text) > 60_000:
@@ -268,13 +333,49 @@ class Admin:
         log.info("Bilim bazasi o'zgardi: %s (admin %s)", name, u["id"])
         return web.json_response({"ok": True})
 
+    # ---------- Ilovada ro'yxatdan o'tgan mijozlar ----------
+    async def users(self, request: web.Request) -> web.Response:
+        self.user(request)
+        tz = ZoneInfo(self.tz)
+        out = []
+        for u in self.store.users():
+            u["sana"] = datetime.fromtimestamp(u.pop("created_at"), tz).strftime("%d.%m.%Y %H:%M")
+            out.append(u)
+        return web.json_response({"mijozlar": out})
+
+    async def users_excel(self, request: web.Request) -> web.Response:
+        """Mijozlar ro'yxatini Excel (.xlsx) qilib, adminning bot chatiga yuboradi. viloyat berilsa, faqat o'sha."""
+        u = self.user(request)
+        if self.send_file is None:
+            return web.json_response({"ok": False, "error": "Fayl yuborish sozlanmagan"}, status=503)
+        try:
+            b = await request.json()
+        except Exception:
+            b = {}
+        viloyat = clean((b or {}).get("viloyat"), 80)
+        rows = [r for r in self.store.users() if not viloyat or r["viloyat"] == viloyat]
+        if not rows:
+            return web.json_response({"ok": False, "error": "Ro'yxat bo'sh"}, status=400)
+        now = datetime.now(ZoneInfo(self.tz))
+        data = await asyncio.to_thread(users_xlsx, rows, self.tz)
+        name = f"mijozlar_{now:%Y-%m-%d}" + (f"_{re.sub(r'[^A-Za-z0-9]+', '_', viloyat).strip('_')}" if viloyat else "")
+        caption = (f"📥 Ilovada ro'yxatdan o'tgan mijozlar: {len(rows)} ta"
+                   + (f" ({viloyat})" if viloyat else "") + f"\n{now:%d.%m.%Y %H:%M} holatiga")
+        try:
+            await self.send_file(int(u["id"]), data, name + ".xlsx", caption)
+        except Exception:
+            log.exception("Excel fayl adminga yuborilmadi")
+            return web.json_response({"ok": False, "error": "Botga yuborib bo'lmadi. Avval botga /start deb yozing."},
+                                     status=500)
+        return web.json_response({"ok": True, "soni": len(rows)})
+
     # ---------- Adminlar ----------
     async def admins(self, request: web.Request) -> web.Response:
-        u = self.user(request)
+        u = self.user(request, faqat_admin=True)
         return web.json_response({"admins": self.store.admins(), "me": u["id"]})
 
     async def admin_add(self, request: web.Request) -> web.Response:
-        u = self.user(request)
+        u = self.user(request, faqat_admin=True)
         b = await request.json()
         try:
             uid = int(str(b.get("user_id", "")).strip())
@@ -282,15 +383,22 @@ class Admin:
             return web.json_response({"ok": False, "error": "User ID raqam bo'lishi kerak"}, status=400)
         if uid <= 0:
             return web.json_response({"ok": False, "error": "User ID noto'g'ri"}, status=400)
-        self.store.add_admin(uid, clean(b.get("name"), 60), int(u["id"]))
+        rol = b.get("rol") or "admin"
+        if rol not in self.store.ROLLAR:
+            return web.json_response({"ok": False, "error": "Rol noto'g'ri"}, status=400)
+        if uid == int(u["id"]) and rol != "admin":
+            return web.json_response({"ok": False, "error": "O'zingizni xodimga tushira olmaysiz"}, status=400)
+        if self.store.role(uid) == "admin" and rol != "admin" and self.store.admin_count() <= 1:
+            return web.json_response({"ok": False, "error": "Oxirgi adminni xodimga tushirib bo'lmaydi"}, status=400)
+        self.store.add_admin(uid, clean(b.get("name"), 60), int(u["id"]), rol)
         return web.json_response({"ok": True})
 
     async def admin_remove(self, request: web.Request) -> web.Response:
-        u = self.user(request)
+        u = self.user(request, faqat_admin=True)
         uid = int(request.match_info["uid"])
         if uid == int(u["id"]):
             return web.json_response({"ok": False, "error": "O'zingizni o'chira olmaysiz"}, status=400)
-        if len(self.store.admins()) <= 1:
+        if self.store.role(uid) == "admin" and self.store.admin_count() <= 1:
             return web.json_response({"ok": False, "error": "Oxirgi adminni o'chirib bo'lmaydi"}, status=400)
         self.store.remove_admin(uid)
         return web.json_response({"ok": True})

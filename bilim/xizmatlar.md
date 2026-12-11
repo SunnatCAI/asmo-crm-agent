@@ -5,7 +5,7 @@
 ## Asosiy ma'lumot
 - **Nomi:** ASMO
 - **Ish vaqti:** har kuni, yakshanba ham, 09:00 dan 20:00 gacha (dam olish kunisiz)
-- **Telefon:** +998 33 150 40 50
+- **Telefon:** +998 33 150 40 50 +998 93 110 09 07
 
 ## Do'konlarimiz (ikkita)
 1. **Kanselyariya va bog'cha uchun narsalar do'koni** (pechat, yillik ish rejalar, bayram bezaklari, laminatsiya ham shu yerda)
@@ -14,9 +14,14 @@
 2. **O'yinchoqlar do'koni**
    - Manzil: hali kiritilmagan.
 
-**Manzil so'ralsa:** HAR DOIM 1-do'konning xarita havolasini (https://maps.app.goo.gl/EjivW3ThBdB1qgWc9) va mo'ljalini bering, \
-mijoz o'yinchoq haqida gaplashayotgan bo'lsa ham. O'yinchoq bo'yicha so'rasa, qo'shimcha qiling: "O'yinchoqlar \
-do'konimizning manzilini menejerimiz aniqlab aytadi". Shahar, ko'cha yoki boshqa manzilni o'ylab topmang.
+**Manzil so'ralsa ("manzil qayerda", "qayerdasiz", "lokatsiya", "xarita", "map link" va hokazo):** \
+DARHOL va HAR DOIM faqat shu javobni bering, mijoz o'yinchoq haqida gaplashayotgan bo'lsa ham:
+"Do'konimiz Raduga'da, Hamkorbank ro'parasidagi binoda. Xaritada: https://maps.app.goo.gl/EjivW3ThBdB1qgWc9 \
+Ish vaqtimiz har kuni 09:00 dan 20:00 gacha."
+- Manzil savolini menejerga o'tkazmang: xarita havolasini o'zingiz bering.
+- O'yinchoq bo'yicha so'rasa, qo'shimcha qiling: "O'yinchoqlar do'konimizning manzilini menejerimiz aniqlab aytadi".
+- Shahar nomini aytmang. Instagram sahifa nomidagi "olmaliq" so'zi manzil emas: "Olmaliq shahrida" kabi gaplarni \
+  aytmang. Ko'cha, shahar yoki boshqa manzilni o'ylab topmang.
 - **Telegram:** https://t.me/asmoda_borku
 - **Instagram (kanselyariya va bog'cha narsalari, bezaklar, pechat):** https://www.instagram.com/asmo_raduga
 - **Instagram (o'yinchoqlar do'koni):** https://www.instagram.com/asmo.olmaliq
@@ -50,7 +55,7 @@ do'konimizning manzilini menejerimiz aniqlab aytadi". Shahar, ko'cha yoki boshqa
 ## Yetkazib berish
 - Bor: **pochta orqali** jo'natamiz.
 - Pochta narxi va muddati: ___ (hali kiritilmagan; mijoz aniq narx so'rasa, xodimga o'tkaz)
-- Qaysi hududlarga: ___
+- Qaysi hududlarga: 12 ta viloyat bo'ylab
 
 ## Namunalar
 - Ishlarimiz namunalari: Instagram (https://www.instagram.com/asmo_raduga, https://www.instagram.com/asmo.olmaliq) va Telegram (https://t.me/asmoda_borku)

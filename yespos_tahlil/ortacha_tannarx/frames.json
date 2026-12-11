@@ -1,0 +1,168 @@
+{
+  "video": "video.mp4",
+  "width": 1920,
+  "height": 1080,
+  "duration_s": 211.8,
+  "screens": [
+    {
+      "id": "ekran_001",
+      "time_s": 0.5,
+      "time": "00m00s",
+      "file": "frames/ekran_001_t00m00s.png",
+      "revisits_s": [
+        8.0
+      ]
+    },
+    {
+      "id": "ekran_002",
+      "time_s": 4.0,
+      "time": "00m04s",
+      "file": "frames/ekran_002_t00m04s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_003",
+      "time_s": 30.0,
+      "time": "00m30s",
+      "file": "frames/ekran_003_t00m30s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_004",
+      "time_s": 35.5,
+      "time": "00m35s",
+      "file": "frames/ekran_004_t00m35s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_005",
+      "time_s": 47.5,
+      "time": "00m47s",
+      "file": "frames/ekran_005_t00m47s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_006",
+      "time_s": 50.5,
+      "time": "00m50s",
+      "file": "frames/ekran_006_t00m50s.png",
+      "revisits_s": [
+        71.0
+      ]
+    },
+    {
+      "id": "ekran_007",
+      "time_s": 55.5,
+      "time": "00m55s",
+      "file": "frames/ekran_007_t00m55s.png",
+      "revisits_s": [
+        84.0
+      ]
+    },
+    {
+      "id": "ekran_008",
+      "time_s": 60.5,
+      "time": "01m00s",
+      "file": "frames/ekran_008_t01m00s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_009",
+      "time_s": 64.5,
+      "time": "01m04s",
+      "file": "frames/ekran_009_t01m04s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_010",
+      "time_s": 66.0,
+      "time": "01m06s",
+      "file": "frames/ekran_010_t01m06s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_010b",
+      "time_s": 75.0,
+      "time": "01m15s",
+      "file": "frames/ekran_010b_t01m15s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_010c",
+      "time_s": 82.0,
+      "time": "01m22s",
+      "file": "frames/ekran_010c_t01m22s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_011",
+      "time_s": 86.0,
+      "time": "01m26s",
+      "file": "frames/ekran_011_t01m26s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_012",
+      "time_s": 111.0,
+      "time": "01m51s",
+      "file": "frames/ekran_012_t01m51s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_013",
+      "time_s": 119.5,
+      "time": "01m59s",
+      "file": "frames/ekran_013_t01m59s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_014",
+      "time_s": 132.0,
+      "time": "02m12s",
+      "file": "frames/ekran_014_t02m12s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_015",
+      "time_s": 134.5,
+      "time": "02m14s",
+      "file": "frames/ekran_015_t02m14s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_016",
+      "time_s": 141.0,
+      "time": "02m21s",
+      "file": "frames/ekran_016_t02m21s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_017",
+      "time_s": 170.0,
+      "time": "02m50s",
+      "file": "frames/ekran_017_t02m50s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_018",
+      "time_s": 176.5,
+      "time": "02m56s",
+      "file": "frames/ekran_018_t02m56s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_019",
+      "time_s": 177.5,
+      "time": "02m57s",
+      "file": "frames/ekran_019_t02m57s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_020",
+      "time_s": 188.0,
+      "time": "03m08s",
+      "file": "frames/ekran_020_t03m08s.png",
+      "revisits_s": []
+    }
+  ]
+}

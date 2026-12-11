@@ -13,13 +13,15 @@ from aiohttp import web
 from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import Command, CommandStart
 import aiohttp
-from aiogram.types import (BusinessConnection, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup,
+from aiogram.types import (BufferedInputFile, BusinessConnection, FSInputFile,InlineKeyboardButton, InlineKeyboardMarkup,
                            InputMediaPhoto, MenuButtonWebApp, Message, ReactionTypeEmoji, WebAppInfo)
 
 from .ai import Agent, ChatCtx
 from .config import Config
 from .facebook import Facebook
+from .hudud import Hududlar
 from .instagram import Instagram
+from .kunlik import daily_report_loop
 from .katalog import KATEGORIYALAR, ParseError, fmt_price, match_kategoriya, parse_caption, parse_narxlar
 from .report import build_report, last_week
 from .admin import Admin
@@ -29,13 +31,17 @@ from .store import Store
 from .sync import sync_loop
 from .threads import Threads
 from .twenty import Twenty
+from .qidiruv import Qidiruv
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("bot")
 
 cfg = Config.load()
 store = Store(cfg.db_path)
+# Ilovadagi aqlli qidiruv (har qanday til, ta'rif bo'yicha). Embedding uchun Gemini kaliti kerak.
+qidiruv = Qidiruv(store.catalog, cfg.gemini_api_key, [cfg.gemini_model, cfg.gemini_fallback_model])
 twenty = Twenty(cfg.twenty_url, cfg.twenty_api_key)
+hududlar = Hududlar(WEB_DIR / "hudud.json")
 bot = Bot(cfg.telegram_token, default=DefaultBotProperties())
 dp = Dispatcher()
 locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
@@ -201,24 +207,60 @@ async def set_shop_url(url: str) -> None:
     log.info("Ilova manzili: %s", url)
 
 
-async def shop_url_loop() -> None:
-    """Cloudflare quick tunnel manzili har qayta ishga tushganda o'zgaradi: uni kuzatib, menyu tugmasini yangilaydi."""
-    if cfg.shop_url:
-        await set_shop_url(cfg.shop_url + "/shop")
+META_SYNCED = ""   # Meta webhook'lari shu manzilga moslangan
+
+
+async def sync_meta_webhooks(base: str) -> None:
+    """Instagram/Facebook Callback URL'ini joriy manzilga moslaydi (bir marta muvaffaqiyatli bo'lguncha)."""
+    global META_SYNCED
+    if base == META_SYNCED or not (cfg.facebook_app_id and cfg.facebook_app_secret):
         return
+    tokens = {"instagram": cfg.instagram_verify_token if ig else "",
+              "page": cfg.facebook_verify_token if fb else ""}
+    if not any(tokens.values()):
+        return
+    from .meta_webhook import graph_api, sync_callbacks
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as s:
+            api = graph_api(s, cfg.instagram_api_version, cfg.facebook_app_id, cfg.facebook_app_secret)
+            updated, failed = await sync_callbacks(api, cfg.facebook_app_id, base, tokens)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Meta webhook obunalari o'qilmadi: %s", e)
+        return
+    if updated:
+        log.info("Meta webhook manzili yangilandi (%s): %s", ", ".join(updated), base)
+    if not failed:
+        META_SYNCED = base
+
+
+async def shop_url_loop() -> None:
+    """Cloudflare quick tunnel manzili har qayta ishga tushganda o'zgaradi: uni kuzatib, menyu tugmasini va
+    Instagram/Facebook webhook manzilini yangilaydi."""
     while True:
         try:
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as s:
-                async with s.get(f"{cfg.tunnel_metrics_url}/quicktunnel") as r:
-                    host = (await r.json(content_type=None)).get("hostname", "")
-            if host:
-                await set_shop_url(f"https://{host}/shop")
+            if cfg.shop_url:
+                base = cfg.shop_url
+            else:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as s:
+                    async with s.get(f"{cfg.tunnel_metrics_url}/quicktunnel") as r:
+                        host = (await r.json(content_type=None)).get("hostname", "")
+                base = f"https://{host}" if host else ""
+            if base:
+                await set_shop_url(base + "/shop")
+                await sync_meta_webhooks(base)
         except Exception as e:  # noqa: BLE001
             log.warning("Tunnel manzili olinmadi: %s", e)
+        if cfg.shop_url and META_SYNCED:
+            return
         await asyncio.sleep(60)
 
 
-async def on_app_ai(user: dict, text: str, image: bytes | None) -> tuple[str, list]:
+APP_TIL = {"uz": "o'zbek tilida, YANGI lotin alifbosida (sh o'rniga ş, ch o'rniga ç, o' o'rniga ō, g' o'rniga ğ: "
+                 "ōyinçoq, ğildirak, şakl)", "kr": "o'zbek tilida, KIRILL yozuvida (Ўзбекча)",
+           "ru": "rus tilida", "en": "ingliz tilida"}
+
+
+async def on_app_ai(user: dict, text: str, image: bytes | None, lang: str = "uz") -> tuple[str, list]:
     """Ilovadagi "AI yordamchi" bo'limi. Suhbat bot bilan bir xil (tg:<id>): xodim javobi botga keladi."""
     uid = int(user["id"])
     chat_key = f"tg:{uid}"
@@ -233,9 +275,35 @@ async def on_app_ai(user: dict, text: str, image: bytes | None) -> tuple[str, li
         return ("Menejerimiz siz bilan shaxsan gaplashyapti. Savolingizni unga yetkazdim, javob bot chatiga "
                 "keladi 😊"), []
     async with locks[chat_key]:
-        answer = await agent.reply(ctx, "[ilovadagi AI bo'limidan] " + text,
+        til = APP_TIL.get(lang, APP_TIL["uz"])
+        answer = await agent.reply(ctx, f"[ilovadagi AI bo'limidan; ilova tili tanlangan: javobni {til} yozing] " + text,
                                    image=(image, "image/jpeg") if image else None)
     return answer, ctx.photos
+
+
+def _app_ctx(user: dict) -> ChatCtx:
+    uid = int(user["id"])
+    chat_key = f"tg:{uid}"
+    uname = f"@{user['username']}" if user.get("username") else ""
+    full = " ".join(filter(None, [user.get("first_name"), user.get("last_name")])) or "Mijoz"
+    disp = f"{full} ({uname})" if uname else full
+    store.upsert_customer(chat_key, uid, None, disp)
+    return ChatCtx(chat_key, disp, uname)
+
+
+async def on_shop_register(user: dict, prof: dict) -> None:
+    """Ilovada ro'yxatdan o'tdi: CRM'da mijoz kartasi (ism, telefon, manzil) yaratiladi yoki yangilanadi."""
+    ctx = _app_ctx(user)
+    yangi = store.get_customer(ctx.chat_key)["person_id"] is None
+    manzil = hududlar.matn(prof["viloyat"], prof["tuman"], prof["mahalla"])
+    out, err = await agent.run_tool(ctx, "mijoz_malumotini_saqlash", {
+        "ism": prof["ism"], "familiya": prof["familiya"], "telefon": "+998" + prof["telefon"],
+        "mijoz_turi": "NOMALUM", "tashkilot_nomi": "", "izoh": "", "manzil": manzil})
+    if err:
+        raise RuntimeError(out)
+    if yangi:
+        await notify_staff(ctx, "🆕 Ilovada yangi mijoz ro'yxatdan o'tdi",
+                           f"👤 {prof['ism']} {prof['familiya']}\n📞 +998{prof['telefon']}\n📍 {manzil}")
 
 
 async def on_shop_order(user: dict, lines: list[OrderLine], form: dict) -> str:
@@ -260,23 +328,30 @@ async def on_shop_order(user: dict, lines: list[OrderLine], form: dict) -> str:
     fields: dict = {
         "name": f"Ilova: {first}"[:120], "stage": "NEW", "pointOfContactId": person_id,
         "xizmatTuri": sorted({XIZMAT_BY_KAT.get(ln.kategoriya, "BOSHQA") for ln in lines}),
-        "izoh": f"[Telegram ilova, {disp}]\n{text}\nOlish: {olish}" + (f"\nIzoh: {form['izoh']}" if form["izoh"] else ""),
+        "izoh": f"[Telegram ilova, {disp}]\n{text}\nOlish: {olish}"
+                + (f"\nManzil: {form['hudud']}" if form.get("hudud") else "")
+                + (f"\nIzoh: {form['izoh']}" if form["izoh"] else ""),
     }
     if total:
         fields["amount"] = {"amountMicros": total * 1_000_000, "currencyCode": "UZS"}
     opp = await twenty.create_opportunity(fields)
+    agent.inventory.accept_hold(form["hold_id"], opp["id"])
     order_no = opp["id"][:6].upper()
 
     sum_line = f"Jami: {fmt_price(total)}" + (" + kelishiladigan mahsulotlar" if deal else "")
+    until = form["reserved_until"]
+    hold_line = ("\n📦 Band muddati: " + datetime.fromtimestamp(until, ZoneInfo(cfg.timezone)).strftime("%d.%m %H:%M")
+                 if until else "")
     await notify_staff(ctx, f"🛍 Ilovadan buyurtma №{order_no}",
-                       f"{text}\n\n💰 {sum_line}\n📞 {form['ism']}, +998{form['telefon']}\n🚚 {olish}"
+                       f"{text}\n\n💰 {sum_line}\n📞 {form['ism']}, +998{form['telefon']}"
+                       + (f"\n📍 {form['hudud']}" if form.get("hudud") else "") + f"\n🚚 {olish}{hold_line}"
                        + (f"\n💬 {form['izoh']}" if form["izoh"] else "") + f"\nCRM ID: {opp['id']}")
     try:
-        await bot.send_message(uid, f"✅ Buyurtmangiz qabul qilindi (№{order_no})\n\n{text}\n\n💰 {sum_line}\n🚚 {olish}\n\n"
+        await bot.send_message(uid, f"✅ Buyurtmangiz qabul qilindi (№{order_no})\n\n{text}\n\n💰 {sum_line}\n🚚 {olish}{hold_line}\n\n"
                                     "Menejerimiz tez orada siz bilan bog'lanib, buyurtmani tasdiqlaydi 😊")
     except Exception:
         log.warning("Mijozga tasdiq xabari yuborilmadi (uid=%s)", uid)
-    return order_no
+    return opp["id"]
 
 
 # ---------- Oddiy shaxsiy chat (mijoz botga yozadi) ----------
@@ -295,7 +370,8 @@ async def on_dokon(m: Message) -> None:
 @dp.message(Command("id"))
 async def on_id(m: Message) -> None:
     await m.reply(f"Sizning Telegram ID raqamingiz: `{m.from_user.id}`\n"
-                  "Admin qilish uchun shu raqamni admin panelga kiritish kerak.", parse_mode="Markdown")
+                  "Admin yoki xodim qilish uchun shu raqamni admin paneldagi «Jamoa» bo'limiga kiritish kerak.",
+                  parse_mode="Markdown")
 
 
 @dp.message(Command("admin"), F.chat.type.in_({"group", "supergroup"}))
@@ -315,14 +391,16 @@ async def on_admin_group(m: Message) -> None:
 
 @dp.message(Command("admin"), F.chat.type == "private")
 async def on_admin(m: Message) -> None:
-    if not store.is_admin(m.from_user.id):
-        await m.answer(f"Siz admin emassiz. Sizning ID: `{m.from_user.id}`\n"
-                       "Admin bo'lish uchun shu raqamni mavjud adminga yuboring.", parse_mode="Markdown")
+    rol = store.role(m.from_user.id)
+    if rol is None:
+        await m.answer(f"Siz admin yoki xodim emassiz. Sizning ID: `{m.from_user.id}`\n"
+                       "Panelga kirish uchun shu raqamni adminga yuboring.", parse_mode="Markdown")
         return
     if not SHOP_URL:
         await m.answer("Ilova hozir sozlanmoqda, bir daqiqadan so'ng qayta urinib ko'ring.")
         return
-    await m.answer("⚙️ Admin panel: mahsulotlar, buyurtmalar, hisobot, ma'lumotlar va adminlar.",
+    await m.answer("⚙️ Admin panel: mahsulotlar, buyurtmalar, mijozlar, hisobot, ma'lumotlar va jamoa."
+                   if rol == "admin" else "⚙️ Xodim paneli: mahsulotlar, buyurtmalar, mijozlar va hisobot.",
                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
                        text="⚙️ Admin panelni ochish", web_app=WebAppInfo(url=SHOP_URL + "/admin"))]]))
 
@@ -593,6 +671,11 @@ async def on_group(m: Message) -> None:
         await m.reply(answer)
 
 
+async def send_report_file(chat_id: int, data: bytes, filename: str, caption: str) -> None:
+    """Kunlik hisobot fayli (Excel/PDF) HISOBOT_IDLAR dagi Telegram ID'ga."""
+    await bot.send_document(chat_id, BufferedInputFile(data, filename=filename), caption=caption or None)
+
+
 # ---------- Haftalik hisobot: har dushanba 09:00 ----------
 async def weekly_report_loop() -> None:
     tz = ZoneInfo(cfg.timezone)
@@ -718,12 +801,19 @@ async def th_on_reply(post_text: str, r: dict) -> None:
         log.info("Threads: @%s ga javob berildi", r.get("username"))
 
 
+async def send_admin_file(chat_id: int, data: bytes, filename: str, caption: str) -> None:
+    """Admin paneldan so'ralgan faylni (masalan Excel) adminning bot chatiga yuboradi."""
+    await bot.send_document(chat_id, BufferedInputFile(data, filename), caption=caption)
+
+
 async def start_webhook_server() -> web.AppRunner:
     app = web.Application(client_max_size=2 * 1024 * 1024, middlewares=[security_headers])
     app.add_routes([web.get("/health", lambda r: web.Response(text="ok"))])
-    app.add_routes(Shop(store.catalog, cfg.telegram_token, cfg.business_name, on_shop_order, on_app_ai).routes())
+    app.add_routes(Shop(store.catalog, cfg.telegram_token, cfg.business_name, on_shop_order, on_app_ai,
+                        qidiruv, store=store, hududlar=hududlar, on_register=on_shop_register).routes())
     app.add_routes(Admin(store=store, twenty=twenty, worker=worker, bot_token=cfg.telegram_token,
-                         bilim_dir=cfg.bilim_dir, timezone=cfg.timezone, describe=agent.describe_product).routes())
+                         bilim_dir=cfg.bilim_dir, timezone=cfg.timezone, describe=agent.describe_product,
+                         send_file=send_admin_file).routes())
     if ig:
         app.add_routes(ig.routes(ig_on_message, ig_on_comment))
     if fb:
@@ -749,7 +839,10 @@ async def main() -> None:
     log.info("Bot ishga tushdi: @%s, AI=%s (%s)", BOT_USERNAME, cfg.provider,
              cfg.gemini_model if cfg.provider == "gemini" else cfg.model)
     asyncio.create_task(weekly_report_loop())
+    asyncio.create_task(daily_report_loop(store.db, send_report_file))
     asyncio.create_task(sync_loop(twenty))
+    if qidiruv.ready:
+        asyncio.create_task(qidiruv.loop())
     asyncio.create_task(shop_url_loop())
     if ig:
         if not cfg.instagram_app_secret or not cfg.instagram_verify_token:

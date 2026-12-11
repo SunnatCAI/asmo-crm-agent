@@ -43,7 +43,7 @@
   .chip.on { background: var(--grad); color: #fff; }
 
   /* Pastki menyu */
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(6, 1fr);
     background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .nav button { padding: 8px 0 7px; font-size: 11px; color: var(--hint); display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .nav button b { font-size: 20px; line-height: 1; font-weight: 400; }
@@ -73,6 +73,19 @@
   pre.report { white-space: pre-wrap; font: inherit; margin: 0; }
   textarea.bilim { min-height: 55vh; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .empty { text-align: center; color: var(--hint); padding: 36px 16px; }
+  .user { padding: 11px 0; }
+  .user + .user { border-top: 1px solid var(--line); }
+  .user .top { display: flex; justify-content: space-between; gap: 8px; }
+  .user .t { font-weight: 700; }
+  .user .loc { font-size: 13px; margin-top: 3px; }
+  .stat { margin: 0 12px; }
+  .to-shop { display: inline-block; margin: 10px 12px 0; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  h3.sub { font-size: 16px; margin: 14px 12px 2px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin: 4px 0 12px; }
+  .seg button { height: 38px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--card); color: var(--purple); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .acts { display: flex; gap: 6px; flex: none; }
+  .acts .btn { height: 34px; padding: 0 10px; font-size: 12.5px; }
 
   /* Oyna */
   .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
@@ -99,6 +112,7 @@
 <div id="denied" class="empty" hidden></div>
 
 <main id="app" hidden>
+  <a href="/shop" class="to-shop">‹ Do'konga qaytish</a>
   <!-- Mahsulotlar -->
   <section data-tab="mahsulot">
     <div class="head"><h1>Mahsulotlar</h1><button class="btn" id="newBtn">＋ Yangi</button></div>
@@ -129,15 +143,31 @@
       <button class="btn full" id="bsave" style="margin-top:10px">Saqlash</button></div>
   </section>
 
+  <!-- Ilovada ro'yxatdan o'tgan mijozlar -->
+  <section data-tab="mijoz" hidden>
+    <div class="head"><h1>Mijozlar</h1><span style="display:flex;gap:8px"><button class="btn" id="uExcel">📥 Excel</button><button class="btn ghost" id="uRefresh">↻</button></span></div>
+    <p class="muted stat" id="ustat"></p>
+    <input class="inp search" id="uq" type="search" placeholder="Ism, telefon yoki mahalla..." style="width:calc(100% - 24px)">
+    <div class="chips" id="uchips"></div>
+    <div class="box" id="ulist"></div>
+  </section>
+
   <!-- Adminlar -->
   <section data-tab="admin" hidden>
-    <div class="head"><h1>Adminlar</h1></div>
+    <div class="head"><h1>Jamoa</h1></div>
+    <h3 class="sub">👑 Adminlar</h3>
+    <p class="muted stat">Hamma bo'limlar, shu jumladan bot ma'lumotlari va jamoani boshqarish.</p>
     <div class="box" id="alist"></div>
+    <h3 class="sub">🧑‍💼 Xodimlar</h3>
+    <p class="muted stat">Mahsulotlar, buyurtmalar, mijozlar va hisobot. Bot ma'lumotlari va jamoa bo'limi ko'rinmaydi.</p>
+    <div class="box" id="xlist"></div>
     <div class="box">
-      <b>Yangi admin qo'shish</b>
+      <b>Jamoaga qo'shish</b>
       <p class="muted">Odam botga <b>/id</b> deb yozsa, Telegram ID raqamini ko'radi. O'sha raqamni shu yerga kiriting.</p>
       <label class="field"><span>Telegram ID</span><input id="aid" inputmode="numeric" placeholder="123456789"></label>
       <label class="field"><span>Ismi (ixtiyoriy)</span><input id="aname" maxlength="60" placeholder="Masalan: Dilnoza (sotuvchi)"></label>
+      <span class="muted">Kim bo'lib qo'shilsin</span>
+      <div class="seg" id="arol"><button data-rol="xodim" class="on">🧑‍💼 Xodim</button><button data-rol="admin">👑 Admin</button></div>
       <button class="btn full" id="aadd">Qo'shish</button>
     </div>
   </section>
@@ -147,8 +177,9 @@
   <button data-go="mahsulot" class="on"><b>📦</b>Mahsulot</button>
   <button data-go="buyurtma"><b>🧾</b>Buyurtma</button>
   <button data-go="hisobot"><b>📊</b>Hisobot</button>
+  <button data-go="mijoz"><b>🙋</b>Mijozlar</button>
   <button data-go="bilim"><b>📝</b>Ma'lumot</button>
-  <button data-go="admin"><b>👥</b>Adminlar</button>
+  <button data-go="admin"><b>👥</b>Jamoa</button>
 </nav>
 
 <div id="sheetWrap" hidden><div class="sheet-bg" data-close></div><div class="sheet" id="sheet"></div></div>
@@ -191,6 +222,10 @@
       return;
     }
     $("app").hidden = false; $("nav").hidden = false;
+    if (META.rol !== "admin") {   // xodim: bot ma'lumotlari va jamoa bo'limlari yo'q
+      for (const tab of ["bilim", "admin"]) { document.querySelector(`[data-go="${tab}"]`).remove(); document.querySelector(`[data-tab="${tab}"]`).remove(); }
+      $("nav").style.gridTemplateColumns = "repeat(4, 1fr)";
+    }
     $("ochips").innerHTML = [["faol", "Faol"], ["hammasi", "Hammasi"], ...META.bosqichlar]
       .map(([v, l]) => `<button class="chip${v === ostage ? " on" : ""}" data-ost="${v}">${esc(l)}</button>`).join("");
     $("bchips").innerHTML = Object.entries(META.bilim).map(([f, l], i) => `<button class="chip${i ? "" : " on"}" data-bf="${f}">${esc(l)}</button>`).join("");
@@ -206,6 +241,7 @@
     if (tab === "hisobot") loadReport(document.querySelector("#rchips .on").dataset.davr);
     if (tab === "bilim") loadBilim();
     if (tab === "admin") loadAdmins();
+    if (tab === "mijoz") loadUsers();
   }
 
   // ---------- Mahsulotlar ----------
@@ -228,7 +264,7 @@
       <div class="item" data-edit="${p.id}">
         ${p.rasm ? `<img src="${img(p)}" alt="">` : '<div class="pick" style="width:60px;height:60px;aspect-ratio:auto">📷</div>'}
         <div class="mid"><div class="t">${esc(p.name)}</div>
-          <div>${p.price == null ? '<span class="muted">kelishiladi</span>' : `<b>${fmt(p.price)}</b>`} · <span class="muted">${esc(p.kategoriya)}</span></div>
+          <div>${p.price == null ? '<span class="muted">kelishiladi</span>' : `<b>${fmt(p.price)}</b>`} · <span class="muted">${esc(p.kategoriya)}</span>${p.q == null ? "" : p.q === 0 ? ' · <span class="pill err">Tugagan</span>' : ` · <span class="muted">📦 ${p.q} ta</span>`}</div>
           ${statusPill(p)}</div>
         <span class="muted">›</span></div>`).join("")
       : `<div class="empty">${products.length ? "Topilmadi" : "Hali mahsulot yo'q. «＋ Yangi» tugmasini bosing."}</div>`;
@@ -261,6 +297,7 @@
         <label class="field"><span>Narxi (so'm)</span><input id="e_narx" inputmode="numeric" value="${p.price ?? ""}" placeholder="kelishiladi"></label>
         <label class="field"><span>Bo'lim</span><select id="e_kat">${katOptions(p.kategoriya)}</select></label>
       </div>
+      <label class="field"><span>📦 Omborda qoldi (dona) — bo'sh qoldirsangiz ko'rsatilmaydi, 0 = tugagan</span><input id="e_q" inputmode="numeric" value="${p.q ?? ""}" placeholder="hisoblanmaydi"></label>
       <label class="field"><span>Qo'shimcha ma'lumot (o'lcham, rang...)</span><textarea id="e_izoh" rows="2" maxlength="500">${esc(p.note)}</textarea></label>
       <label class="field"><span>🤖 AI tavsifi (bot mijoz yozganini shu bilan solishtiradi)</span><textarea id="e_tavsif" rows="3" maxlength="1000">${esc(p.tavsif)}</textarea></label>
       <button class="btn full" id="e_save">Saqlash</button>
@@ -282,14 +319,15 @@
         <label class="field"><span>Narxi (so'm)</span><input id="n_narx" inputmode="numeric" placeholder="bo'sh = kelishiladi"></label>
         <label class="field"><span>Bo'lim</span><select id="n_kat">${katOptions("")}</select></label>
       </div>
-      <label class="field"><span>Qo'shimcha ma'lumot</span><textarea id="n_izoh" rows="2" maxlength="500" placeholder="O'lcham, rang, nechta dona"></textarea></label>
+      <label class="field"><span>📦 Omborda (dona)</span><input id="n_q" inputmode="numeric" placeholder="bo'sh = hisoblanmaydi"></label>
+      <label class="field"><span>Qo'shimcha ma'lumot</span><textarea id="n_izoh" rows="2" maxlength="500" placeholder="O'lcham, rang"></textarea></label>
       <button class="btn full" id="n_save">Qo'shish</button>`);
     $("n_pick").onclick = () => pickFile((f) => { photo = f; $("n_pick").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; });
     $("n_save").onclick = async () => {
       if (!photo) return toast("Rasm tanlang");
       if (!$("n_nom").value.trim()) return toast("Nomini yozing");
       const fd = new FormData(); fd.append("rasm", photo); fd.append("nom", $("n_nom").value.trim());
-      fd.append("narx", $("n_narx").value); fd.append("kategoriya", $("n_kat").value); fd.append("izoh", $("n_izoh").value);
+      fd.append("narx", $("n_narx").value); fd.append("kategoriya", $("n_kat").value); fd.append("izoh", $("n_izoh").value); fd.append("qoldiq", $("n_q").value);
       $("n_save").disabled = true; $("n_save").textContent = "Yuklanmoqda...";
       try { await api("/mahsulot", {form: fd}); closeSheet(); toast("Qo'shildi ✓"); loadProducts(); }
       catch (e) { toast(e.message); $("n_save").disabled = false; $("n_save").textContent = "Qo'shish"; }
@@ -301,7 +339,7 @@
 
   async function saveProduct() {
     const b = {nom: $("e_nom").value.trim(), narx: $("e_narx").value, kategoriya: $("e_kat").value || products.find((x) => x.id == editingId).kategoriya,
-      izoh: $("e_izoh").value, tavsif: $("e_tavsif").value};
+      izoh: $("e_izoh").value, tavsif: $("e_tavsif").value, qoldiq: $("e_q").value};
     if (!b.nom) return toast("Nomini yozing");
     try { await api(`/mahsulot/${editingId}`, {json: b}); toast("Saqlandi ✓"); closeSheet(); loadProducts(); } catch (e) { toast(e.message); }
   }
@@ -315,12 +353,18 @@
   function renderOrders() {
     const list = orders.filter((o) => ostage === "hammasi" || (ostage === "faol" ? !["CUSTOMER", "BEKOR"].includes(o.bosqich) : o.bosqich === ostage));
     const opts = (cur) => META.bosqichlar.map(([v, l]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("");
+    const holdText = (hold) => {
+      if (hold.expires_at) return "Band: " + new Date(hold.expires_at * 1000).toLocaleString("uz-UZ",
+        {dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent"}) + " gacha";
+      return {expired: "Band muddati tugagan", cancelled: "Band bekor qilingan", fulfilled: "Ombordan chiqarilgan"}[hold.state] || "";
+    };
     $("olist").innerHTML = list.length ? list.map((o) => `
       <div class="order">
         <div class="top"><div class="t">${esc(o.nom)}</div><span class="muted">${o.sana ? new Date(o.sana).toLocaleDateString("ru-RU") : ""}</span></div>
         <div>${esc(o.mijoz || "—")} ${o.telefon ? `· <a href="tel:${esc(o.telefon)}">${esc(o.telefon)}</a>` : ""} ${o.telegram ? `· <a href="https://t.me/${esc(o.telegram.replace("@", ""))}">${esc(o.telegram)}</a>` : ""}</div>
         <div class="money"><span>Summa: <b>${o.summa ? fmt(o.summa) : "—"}</b></span>${o.tolangan ? `<span>To'langan: <b>${fmt(o.tolangan)}</b></span>` : ""}${o.qoldiq ? `<span>Qoldiq: <b style="color:var(--red)">${fmt(o.qoldiq)}</b></span>` : ""}</div>
         ${o.izoh ? `<div class="izoh" data-more>${esc(o.izoh)}</div>` : ""}
+        ${o.band ? `<div class="muted">${esc(holdText(o.band))}</div>` : ""}
         <select class="inp" data-stage="${o.id}">${opts(o.bosqich)}</select>
       </div>`).join("") : '<div class="empty">Bu bo\'limda buyurtma yo\'q</div>';
   }
@@ -337,12 +381,46 @@
     catch (e) { toast(e.message); }
   }
 
+  // ---------- Mijozlar (ilovada ro'yxatdan o'tganlar) ----------
+  let users = [], uvil = "";
+  const fold = (s) => norm(s).replace(/'/g, "");
+  async function loadUsers() {
+    $("ulist").innerHTML = '<div class="empty">Yuklanmoqda...</div>';
+    try { users = (await api("/mijozlar")).mijozlar; renderUsers(); }
+    catch (e) { $("ulist").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+  function renderUsers() {
+    const count = {};
+    for (const u of users) count[u.viloyat] = (count[u.viloyat] || 0) + 1;
+    if (uvil && !count[uvil]) uvil = "";
+    $("ustat").textContent = `Jami ${users.length} ta mijoz ro'yxatdan o'tgan. 📥 Excel tanlangan viloyat (yoki hammasi) ro'yxatini bot chatiga yuboradi.`;
+    $("uExcel").disabled = !users.length;
+    $("uchips").innerHTML = [["", `Hammasi (${users.length})`],
+      ...Object.entries(count).sort((a, b) => b[1] - a[1]).map(([v, n]) => [v, `${v} (${n})`])]
+      .map(([v, l]) => `<button class="chip${v === uvil ? " on" : ""}" data-uvil="${esc(v)}">${esc(l)}</button>`).join("");
+    const q = fold($("uq").value.trim()), qd = $("uq").value.replace(/\D/g, "");
+    const list = users.filter((u) => (!uvil || u.viloyat === uvil) && (!q ||
+      fold([u.ism, u.familiya, u.tuman, u.mahalla, u.telegram].join(" ")).includes(q) || (qd.length >= 3 && u.telefon.includes(qd))));
+    $("ulist").innerHTML = list.length ? list.map((u) => `
+      <div class="user">
+        <div class="top"><div class="t">${esc(u.ism)} ${esc(u.familiya)}</div><span class="muted">${esc(u.sana)}</span></div>
+        <div><a href="tel:+998${esc(u.telefon)}">+998 ${esc(u.telefon)}</a> · <a href="tg://user?id=${u.user_id}">Telegram</a>${u.telegram ? ` <span class="muted">${esc(u.telegram)}</span>` : ""}</div>
+        <div class="loc">📍 ${esc(u.viloyat)}, ${esc(u.tuman)}, ${esc(u.mahalla)} MFY</div>
+      </div>`).join("") : `<div class="empty">${users.length ? "Hech kim topilmadi" : "Hali hech kim ro'yxatdan o'tmagan"}</div>`;
+  }
+
   // ---------- Adminlar ----------
+  let arol = "xodim";
   async function loadAdmins() {
     try {
       const d = await api("/adminlar");
-      $("alist").innerHTML = d.admins.map((a) => `<div class="item"><div class="mid"><div class="t">${esc(a.name || "Ismsiz")}${a.user_id == d.me ? " (siz)" : ""}</div>
-        <div class="muted">ID: ${a.user_id}</div></div>${a.user_id == d.me ? "" : `<button class="btn danger" data-adel="${a.user_id}">O'chirish</button>`}</div>`).join("");
+      const row = (a) => `<div class="item"><div class="mid"><div class="t">${esc(a.name || "Ismsiz")}${a.user_id == d.me ? " (siz)" : ""}</div>
+        <div class="muted">ID: ${a.user_id}</div></div>${a.user_id == d.me ? "" : `<div class="acts">
+          <button class="btn ghost" data-arol="${a.user_id}" data-to="${a.rol === "admin" ? "xodim" : "admin"}" data-name="${esc(a.name)}">${a.rol === "admin" ? "⬇ Xodim" : "⬆ Admin"}</button>
+          <button class="btn danger" data-adel="${a.user_id}">O'chirish</button></div>`}</div>`;
+      const ad = d.admins.filter((a) => a.rol === "admin"), xd = d.admins.filter((a) => a.rol !== "admin");
+      $("alist").innerHTML = ad.map(row).join("") || '<div class="empty">Admin yo\'q</div>';
+      $("xlist").innerHTML = xd.map(row).join("") || '<div class="empty">Hali xodim qo\'shilmagan</div>';
     } catch (e) { toast(e.message); }
   }
 
@@ -360,12 +438,26 @@
     if (t.dataset.photo) return pickFile(async (f) => { const fd = new FormData(); fd.append("rasm", f);
       try { await api(`/mahsulot/${editingId}/rasm`, {form: fd}); toast("Yangi rasm yuklandi, tayyorlanmoqda..."); await loadProducts(); editSheet(editingId); } catch (er) { toast(er.message); } });
     if (t.id === "oRefresh") return loadOrders();
+    if (t.id === "uRefresh") return loadUsers();
+    if (t.id === "uExcel") {
+      t.disabled = true; t.textContent = "⏳ Tayyorlanmoqda";
+      try {
+        const d = await api("/mijozlar/excel", {json: {viloyat: uvil}});
+        toast(`Excel fayl (${d.soni} ta mijoz) bot chatiga yuborildi ✓`);
+        try { tg.HapticFeedback.notificationOccurred("success"); } catch {}
+      } catch (er) { toast(er.message); }
+      finally { t.disabled = false; t.textContent = "📥 Excel"; }
+      return;
+    }
+    if (t.dataset.uvil !== undefined) { uvil = t.dataset.uvil; return renderUsers(); }
     if (t.dataset.ost) { ostage = t.dataset.ost; document.querySelectorAll("#ochips .chip").forEach((c) => c.classList.toggle("on", c === t)); return renderOrders(); }
     if (t.dataset.davr) { document.querySelectorAll("#rchips .chip").forEach((c) => c.classList.toggle("on", c === t)); return loadReport(t.dataset.davr); }
     if (t.dataset.bf) { bfile = t.dataset.bf; document.querySelectorAll("#bchips .chip").forEach((c) => c.classList.toggle("on", c === t)); $("btext").value = bfiles[bfile] || ""; return; }
     if (t.id === "bsave") { try { await api("/bilim", {json: {name: bfile, text: $("btext").value}}); bfiles[bfile] = $("btext").value; toast("Saqlandi ✓ Bot endi yangi ma'lumotni ishlatadi"); } catch (er) { toast(er.message); } return; }
-    if (t.id === "aadd") { try { await api("/adminlar", {json: {user_id: $("aid").value.trim(), name: $("aname").value.trim()}}); $("aid").value = $("aname").value = ""; toast("Admin qo'shildi ✓"); loadAdmins(); } catch (er) { toast(er.message); } return; }
-    if (t.dataset.adel) { if (await confirmBox("Bu odam adminlikdan olinsinmi?")) { try { await api(`/adminlar/${t.dataset.adel}/ochir`, {json: {}}); loadAdmins(); } catch (er) { toast(er.message); } } return; }
+    if (t.dataset.rol) { arol = t.dataset.rol; document.querySelectorAll("#arol button").forEach((b) => b.classList.toggle("on", b === t)); return; }
+    if (t.id === "aadd") { try { await api("/adminlar", {json: {user_id: $("aid").value.trim(), name: $("aname").value.trim(), rol: arol}}); $("aid").value = $("aname").value = ""; toast(arol === "admin" ? "Admin qo'shildi ✓" : "Xodim qo'shildi ✓"); loadAdmins(); } catch (er) { toast(er.message); } return; }
+    if (t.dataset.arol) { const to = t.dataset.to; if (await confirmBox(to === "admin" ? "Bu xodim admin qilinsinmi? U hamma bo'limlarni ko'radi." : "Bu admin xodimga tushirilsinmi?")) { try { await api("/adminlar", {json: {user_id: t.dataset.arol, name: t.dataset.name, rol: to}}); toast("Rol o'zgardi ✓"); loadAdmins(); } catch (er) { toast(er.message); } } return; }
+    if (t.dataset.adel) { if (await confirmBox("Bu odam jamoadan olib tashlansinmi? U panelga kira olmay qoladi.")) { try { await api(`/adminlar/${t.dataset.adel}/ochir`, {json: {}}); loadAdmins(); } catch (er) { toast(er.message); } } return; }
   });
   document.addEventListener("change", async (e) => {
     const s = e.target.closest("[data-stage]"); if (!s) return;
@@ -373,6 +465,7 @@
     catch (er) { toast(er.message); }
   });
   $("pq").addEventListener("input", renderProducts);
+  $("uq").addEventListener("input", renderUsers);
   start();
 })();
 </script>
