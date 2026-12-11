@@ -1,0 +1,550 @@
+{
+  "video": "video.mp4",
+  "screens": [
+    {
+      "id": "ekran_001",
+      "time": "00m00s",
+      "screenshot": "frames/ekran_001_t00m00s.png",
+      "name": "Hisobotlar menyusi (bosh oyna)",
+      "kind": "oyna",
+      "purpose": "Dasturga kirgandan keyingi bosh oyna; chap menyudan Ombor bo'limiga o'tiladi.",
+      "narration_summary": "Video mavzusi e'lon qilinadi: YesPOS tizimida o'rtacha tannarx qanday hisoblanishini ko'ramiz. Mahsulot omborga kirim qilinadi.",
+      "buttons": [
+        {
+          "nom": "Sotuvlar hisoboti, Cheklar, Smena, Inventarizatsiyani baholash, Sotuvlar tarixi, Naqd tranzaksiyalar, Saldo",
+          "joyi": "markaz, plitkalar",
+          "vazifasi": "hisobot oynalarini ochadi"
+        },
+        {
+          "nom": "Ombor",
+          "joyi": "chap menyu",
+          "vazifasi": "Ombor menyusini ochadi"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Chapda ko'k menyu (filial tanlagich, bo'limlar, versiya, balans), tepada yorliqlar, markazda plitkalar.",
+      "opens": [
+        "Ombor menyusi → Tovarlarni qabul qilish (ekran_007)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Chap menyudan Ombor → Tovarlarni qabul qilish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (modul plitkalari, «Ta'minotchilar»)",
+      "todo": "O'zgartirish shart emas (MXIK videosida ko'rib chiqilgan)."
+    },
+    {
+      "id": "ekran_003",
+      "time": "00m30s",
+      "screenshot": "frames/ekran_003_t00m30s.png",
+      "name": "Yangi tovar yaratish (qabul ichidan)",
+      "kind": "modal",
+      "purpose": "Qabul hujjatidan chiqmasdan yangi tovar kartasini yaratish.",
+      "narration_summary": "«Tarvuz» degan yangi mahsulot yaratiladi va darhol qabul qatoriga tushadi («Mahsulot yaratildi»).",
+      "buttons": [
+        {
+          "nom": "↻",
+          "joyi": "Artikul maydoni o'ngida",
+          "vazifasi": "yangi artikul raqamini oladi"
+        },
+        {
+          "nom": "+",
+          "joyi": "qabul asboblar qatori",
+          "vazifasi": "shu modalni ochadi"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Artikul",
+          "turi": "raqam",
+          "majburiy": "ha",
+          "izoh": "avtomatik 10394"
+        },
+        {
+          "nom": "Nomi",
+          "turi": "matn",
+          "majburiy": "ha",
+          "izoh": ""
+        },
+        {
+          "nom": "Toifa",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Asosiy yetkazib beruvchi",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Seriyali",
+          "turi": "checkbox",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Onlayn do'konga tegishli",
+          "turi": "checkbox",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Soliq solinadi (QQS)",
+          "turi": "checkbox",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Markirovkali",
+          "turi": "checkbox",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Barkod",
+          "turi": "matn",
+          "majburiy": "yo'q",
+          "izoh": "yozib Enter, bir nechta bo'lishi mumkin"
+        },
+        {
+          "nom": "O'lchov",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "Dona"
+        },
+        {
+          "nom": "Og'irligi",
+          "turi": "raqam",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Min.qoldiq",
+          "turi": "raqam",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "1 blokda",
+          "turi": "raqam",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Narxi",
+          "turi": "raqam",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Valyuta",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": "UZS"
+        }
+      ],
+      "tables": [],
+      "layout": "Qabul oynasi ustida o'rtada vertikal modal, pastga aylantiriladi.",
+      "opens": [
+        "ekran_005 (saqlangach tovar qatorga qo'shiladi)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "+ tugmasi",
+        "Nomi: Tarvuz",
+        "Saqlash → «Mahsulot yaratildi»"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html #quickProductDialog, bot/pos.py quick_product (POST /api/products/quick)",
+      "todo": "Bajarildi: kirim hujjatida «＋ Yangi tovar» (nomi, kategoriya, shtrix-kod, o'lchov, sotuv narxi, MXIK). Tovar 0 qoldiq va vaqtinchalik rasm bilan yaratiladi, darhol kirim qatoriga tanlanadi."
+    },
+    {
+      "id": "ekran_005",
+      "time": "00m47s",
+      "screenshot": "frames/ekran_005_t00m47s.png",
+      "name": "Qabul qilish (yangi kirim hujjati)",
+      "kind": "oyna",
+      "purpose": "Yetkazib beruvchidan kelgan tovarlarni miqdori, tannarxi, marjasi va sotuv narxi bilan yozish.",
+      "narration_summary": "Tarvuz 10 dona, 1 000 so'mdan olinadi, 50% marja bilan sotuv narxi 1 500. Saqlash bosiladi va tasdiqlanadi. 2-kirimda yangi hujjat ochilib, xuddi shu tovar 10 dona 1 100 so'mdan yoziladi. (Birlashtirildi: ekran_004, ekran_006, ekran_010, ekran_010b.)",
+      "buttons": [
+        {
+          "nom": "Keshlamaslik",
+          "joyi": "qidiruv chapida (checkbox)",
+          "vazifasi": "noma'lum (qidiruv keshini o'chiradi deb taxmin)"
+        },
+        {
+          "nom": "%",
+          "joyi": "asboblar qatori",
+          "vazifasi": "barcha qatorlarga marja qo'llash (taxmin)"
+        },
+        {
+          "nom": "Qidiruv belgisi",
+          "joyi": "asboblar qatori",
+          "vazifasi": "kengaytirilgan tovar qidirish"
+        },
+        {
+          "nom": "…",
+          "joyi": "asboblar qatori",
+          "vazifasi": "qo'shimcha amallar"
+        },
+        {
+          "nom": "+",
+          "joyi": "asboblar qatori",
+          "vazifasi": "yangi tovar yaratish (ekran_003)"
+        },
+        {
+          "nom": "↑ Yuklash",
+          "joyi": "asboblar qatori",
+          "vazifasi": "Excel'dan qatorlar yuklash (taxmin)"
+        },
+        {
+          "nom": "Saqlash",
+          "joyi": "yuqori o'ng",
+          "vazifasi": "hujjatni saqlaydi va hujjat sahifasini ochadi"
+        },
+        {
+          "nom": "$",
+          "joyi": "qator boshida",
+          "vazifasi": "tovar narxlari (noma'lum)"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Yetkazib beruvchi",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "Bozor"
+        },
+        {
+          "nom": "Valyuta",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "UZS"
+        },
+        {
+          "nom": "Narx turi",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "Yespos 1-filial"
+        },
+        {
+          "nom": "Turi",
+          "turi": "tanlov",
+          "majburiy": "ha",
+          "izoh": "Buyurtma"
+        },
+        {
+          "nom": "Yaratilgan sana",
+          "turi": "sana",
+          "majburiy": "ha",
+          "izoh": ""
+        },
+        {
+          "nom": "Izohlar",
+          "turi": "matn",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Qidirish… (F1)",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": "nom/artikul/shtrix-kod"
+        },
+        {
+          "nom": "Yaroqlilik muddatini ko'rsatish",
+          "turi": "checkbox",
+          "majburiy": "yo'q",
+          "izoh": ""
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Qabul qatorlari",
+          "ustunlar": [
+            "№",
+            "$",
+            "Artikul",
+            "Nomi",
+            "O'lchov",
+            "Yaroqlilik muddati",
+            "Miqdori",
+            "Tannarxi",
+            "Marja %",
+            "Narxi",
+            "Jami"
+          ],
+          "amallar": [
+            "Miqdori/Tannarxi/Marja/Narxi tahrirlanadi: marja ↔ narx o'zaro hisoblanadi (1000 × 1,5 = 1500)",
+            "pastda Tannarx va Narx jamlari (10 000 / 15 000)"
+          ]
+        }
+      ],
+      "layout": "Tepada hujjat sarlavhasi maydonlari bir qatorda, ostida qidiruv + asboblar + Saqlash, «Jami: … UZS» paneli, keyin jadval.",
+      "opens": [
+        "ekran_010c (Saqlash)",
+        "ekran_003 (+)"
+      ],
+      "hotkeys": [
+        "F1: qidiruvga o'tish"
+      ],
+      "workflow": [
+        "Yetkazib beruvchi: Bozor",
+        "Tovar qo'shish",
+        "Miqdori 10",
+        "Tannarxi 1 000",
+        "Marja 50 → Narxi 1 500 o'zi chiqadi",
+        "Saqlash"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html showSupLines (#supDocForm), bot/pos.py supply_lines, bot/suppliers.py receive",
+      "todo": "Bajarildi: qatorda Soni, Kelish narxi, Marja %, Sotuv narxi jadvalning o'zida tahrirlanadi (marja ↔ narx o'zaro). Jadval ostida tannarx va sotuv jamlari, Natsenka. Tasdiqlanganda yangi narx katalogga yoziladi (narx jurnaliga tushadi). F1: qidiruvga."
+    },
+    {
+      "id": "ekran_007",
+      "time": "00m55s",
+      "screenshot": "frames/ekran_007_t00m55s.png",
+      "name": "Tovarlarni qabul qilish (kirimlar ro'yxati)",
+      "kind": "oyna",
+      "purpose": "Barcha kirim hujjatlarini filtrlab ko'rish va umumiy summalarni bilish.",
+      "narration_summary": "Hujjat tasdiqlangach ro'yxatga qaytiladi; yangi hujjat 440 «Faol». Keyin Tovarlar bo'limiga o'tib tannarx tekshiriladi. (Birlashtirildi: ekran_009.)",
+      "buttons": [
+        {
+          "nom": "Yaratish",
+          "joyi": "yuqori o'ng",
+          "vazifasi": "yangi Qabul qilish oynasi"
+        },
+        {
+          "nom": "Ko'rsatish / Yashirish",
+          "joyi": "jadval ustida o'ngda",
+          "vazifasi": "ustunlarni tanlash"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Qidirish…",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Filial",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Yetkazib beruvchi",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Status",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Xodim",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Turi",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": ""
+        },
+        {
+          "nom": "Sana oralig'i",
+          "turi": "sana",
+          "majburiy": "yo'q",
+          "izoh": ""
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Kirim hujjatlari",
+          "ustunlar": [
+            "belgilash",
+            "№",
+            "Buyurtma raqami",
+            "Yaratilgan sana",
+            "Status (Faol)",
+            "Turi (Buyurtma)",
+            "Yetkazib beruvchi",
+            "Xodim",
+            "Filial",
+            "Umumiy tannarx",
+            "…"
+          ],
+          "amallar": [
+            "qator bosilsa hujjat ochiladi"
+          ],
+          "jamlar": "Soni: 11 / Umumiy tannarxi: 298 000 / Umumiy narxi: 645 000 / Natsenko: 116,44 %"
+        }
+      ],
+      "layout": "Tepada qidiruv + Yaratish, ostida 6 ta filtr bir qatorda, keyin jamlar qatori, so'ng jadval.",
+      "opens": [
+        "ekran_005 (Yaratish)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Yaratish",
+        "(tasdiqlangach) «Tasdiqlandi!» xabari bilan ro'yxatga qaytish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html #supJournal, bot/warehouse_docs.py journal (GET /api/warehouse-docs/journal)",
+      "todo": "Bajarildi: «Kirimlar jurnali» — ta'minotchi, holat, kassa, sana oralig'i filtrlari; Soni / Umumiy tannarx / Umumiy narx / Natsenka. Xodim filtri o'rniga Kassa (hujjatlarda xodim yozilmaydi)."
+    },
+    {
+      "id": "ekran_010c",
+      "time": "01m22s",
+      "screenshot": "frames/ekran_010c_t01m22s.png",
+      "name": "Qabul qilish: #441 (hujjat) va «Tasdiqlash» oynasi",
+      "kind": "modal",
+      "purpose": "Saqlangan hujjatni ko'rib, tasdiqlash (shundan keyin qoldiq va tannarx yangilanadi).",
+      "narration_summary": "2-kirim (10 dona × 1 100) saqlanib tasdiqlanadi; «Tovarlar qabul qilindi».",
+      "buttons": [
+        {
+          "nom": "O'chirish",
+          "joyi": "hujjat asboblari",
+          "vazifasi": "hujjatni o'chiradi"
+        },
+        {
+          "nom": "Tasdiqlash",
+          "joyi": "hujjat asboblari",
+          "vazifasi": "Tasdiqlash oynasini ochadi"
+        },
+        {
+          "nom": "Narx teglarini chop etish",
+          "joyi": "hujjat asboblari",
+          "vazifasi": "kirim tovarlariga narx yorliqlari"
+        },
+        {
+          "nom": "Tahrirlash",
+          "joyi": "hujjat asboblari",
+          "vazifasi": "qatorlarni o'zgartirish"
+        },
+        {
+          "nom": "Yuklash",
+          "joyi": "hujjat asboblari",
+          "vazifasi": "hujjatni faylga yuklab olish"
+        },
+        {
+          "nom": "Bekor qilish / Saqlash",
+          "joyi": "modal pastida",
+          "vazifasi": "tasdiqni bekor qilish yoki bajarish"
+        }
+      ],
+      "fields": [],
+      "tables": [
+        {
+          "nom": "Hujjat qatorlari",
+          "ustunlar": [
+            "№",
+            "$",
+            "Artikul",
+            "Nomi",
+            "…",
+            "Tannarxi",
+            "Marja (36,36 %)",
+            "Narxi",
+            "Jami"
+          ]
+        },
+        {
+          "nom": "Tasdiqlash xulosasi",
+          "ustunlar": [
+            "Yetkazib beruvchi",
+            "Umumiy tannarxi",
+            "Umumiy narxi",
+            "Umumiy tovarlar"
+          ]
+        }
+      ],
+      "layout": "Tepada 6 ta kartochka (Turi, Status «Yangi», ID raqami, Yetkazib beruvchi, Jami, Yaratilgan sana), ostida tugmalar qatori, keyin jadval; o'rtada kichik tasdiqlash modali.",
+      "opens": [
+        "ekran_007 (Saqlash, «Tovarlar qabul qilindi»)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Tasdiqlash",
+        "Xulosani tekshirish",
+        "Saqlash"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html warehouseRow (tasdiq xulosasi), #sjDoc, #sjDocLabels",
+      "todo": "Bajarildi: tasdiqlash oynasida ta'minotchi, umumiy tannarx, umumiy narx, tovarlar soni va narxi o'zgaradigan tovarlar. Hujjat sahifasi kartochkalar bilan; «Narx yorliqlarini chop etish» kirim miqdoricha yorliq tayyorlaydi."
+    },
+    {
+      "id": "ekran_011",
+      "time": "01m26s",
+      "screenshot": "frames/ekran_011_t01m26s.png",
+      "name": "Tovarlar (jadval)",
+      "kind": "oyna",
+      "purpose": "Tovarning joriy o'rtacha tannarxi, marjasi, narxi va qoldig'ini ko'rish.",
+      "narration_summary": "1-kirimdan keyin Tarvuz: tannarx 1 000, marja +50%, narx 1 500, qoldiq 10. 2-kirimdan keyin: qoldiq 20, tannarx tizim o'zi hisoblagan 1 050, marja +42,86%. (Birlashtirildi: ekran_008.)",
+      "buttons": [],
+      "fields": [],
+      "tables": [
+        {
+          "nom": "Tovarlar",
+          "ustunlar": [
+            "№ (ⓘ $ ↺)",
+            "belgilash",
+            "Artikul",
+            "Nomi",
+            "Tannarxi",
+            "Marja",
+            "Narxi",
+            "Qoldiq",
+            "Min.qoldiq",
+            "holat",
+            "O'lchov…"
+          ],
+          "amallar": [
+            "↺ tovar tarixi"
+          ]
+        }
+      ],
+      "layout": "MXIK videosidagi Tovarlar jadvali bilan bir xil.",
+      "opens": [],
+      "hotkeys": [],
+      "workflow": [
+        "Tovarlar bo'limini ochish",
+        "Tarvuz qatorida tannarxni tekshirish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html GOODS_COLUMNS; bot/inventory.py _add_cost",
+      "todo": "Formula bir xil edi (1 050, +42,86%). Tannarx tarixi endi tovar kartasida (ekran_020)."
+    },
+    {
+      "id": "ekran_020",
+      "time": "03m08s",
+      "screenshot": "frames/ekran_020_t03m08s.png",
+      "name": "Tushuntirish slaydlari: o'rtacha tannarx formulasi",
+      "kind": "xabar",
+      "purpose": "O'rtacha tannarx qanday chiqishini misolda tushuntirish (dastur oynasi emas).",
+      "narration_summary": "1-yanvar: 10 dona × 1 000 = 10 000. 5-yanvar: 10 dona × 1 100 = 11 000. Do'konda 20 dona, jami 21 000 so'm; 21 000 : 20 = 1 050 o'rtacha tannarx. Tizim buni o'zi hisoblaydi. (Birlashtirildi: ekran_002, ekran_012, ekran_013, ekran_014, ekran_015, ekran_016, ekran_017, ekran_018, ekran_019.)",
+      "buttons": [],
+      "fields": [],
+      "tables": [],
+      "layout": "",
+      "opens": [],
+      "hotkeys": [],
+      "workflow": [
+        "(eski qoldiq × eski tannarx + kirim × yangi tannarx) / jami qoldiq"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "bot/inventory.py _add_cost + inventory_cost_calc, web/pos.html goodsCostCalc",
+      "todo": "Bajarildi: tovar kartasida «O'rtacha tannarx» va oxirgi 5 kirim hisobi (masalan 10 × 1 000 + 10 × 1 100 = 21 000 ÷ 20 = 1 050)."
+    }
+  ]
+}

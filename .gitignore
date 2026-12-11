@@ -27,3 +27,8 @@ backups/
 Thumbs.db
 .vscode/
 .idea/
+
+# YesPOS video tahlili: videolar, audio va to'liq o'lchamdagi kadrlar (kompyuterda qoladi)
+yespos_tahlil/**/*.mp4
+yespos_tahlil/**/*.wav
+yespos_tahlil/**/*.png

@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .bolimlar import DARAXT, ESKI, Bolimlar, default_bolim
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -17,19 +19,38 @@ CREATE TABLE IF NOT EXISTS products (
     active INTEGER NOT NULL DEFAULT 1,
     updated_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS catalog_price_changes (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    previous_price INTEGER,
+    price INTEGER,
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS catalog_price_changes_product ON catalog_price_changes(product_id, id);
+CREATE TRIGGER IF NOT EXISTS log_catalog_price_change
+AFTER UPDATE OF price ON products
+WHEN OLD.price IS NOT NEW.price
+BEGIN
+    INSERT INTO catalog_price_changes(product_id, previous_price, price, created_at)
+    VALUES (NEW.id, OLD.price, NEW.price, CAST(strftime('%s', 'now') AS INTEGER));
+END;
 """
-COLS = "id, name, price, note, photo_file_id, tavsif, kategoriya, updated_at, raqam"
+# qoldiq ombordan (bot/inventory.py) olinadi: sotuvga ochiq son = fizik qoldiq - buyurtmaga band qilingan.
+# Ombor yozuvi yo'q mahsulot = qoldiq yuritilmaydi (None). products.qoldiq ustuni faqat eski bazadan ko'chirish uchun.
+COLS = ("id, name, price, note, photo_file_id, tavsif, kategoriya, updated_at, raqam, kalitlar, "
+        "nom_ru, nom_en, nom_kr, "
+        "(SELECT quantity FROM available_inventory av WHERE av.product_id=products.id) AS qoldiq, "
+        "bolim_id, rang, yosh, material")
 
-# Ilovadagi bo'limlar (AI rasmga qarab tanlaydi, xodim /kategoriya bilan o'zgartiradi)
-KATEGORIYALAR = ["Bog'cha hujjatlari", "O'yinchoqlar", "Stol o'yinlari", "Konstruktor va pazllar",
-                 "Bezaklar", "Kanselyariya", "Boshqa"]
+# Eng yuqori (ildiz) bo'limlar. To'liq daraxt (pastki bo'limlar) bot/bolimlar.py da, admin panel tahrirlaydi.
+KATEGORIYALAR = [d[0] for d in DARAXT]
 
 
 def match_kategoriya(text: str) -> str:
     t = re.sub(r"[^a-zа-я]", "", (text or "").lower())
-    for k in KATEGORIYALAR:
+    for k in [*KATEGORIYALAR, *ESKI]:
         if re.sub(r"[^a-z]", "", k.lower()) in t:
-            return k
+            return ESKI.get(k, k)
     return "Boshqa"
 
 # "Qorbobo katta - 25000", "Qorbobo 25 000 so'm", "Daftar: 5.000 сум", "Bezak to'plami - kelishiladi"
@@ -119,11 +140,25 @@ class Product:
     kategoriya: str = ""
     updated_at: float = 0.0
     raqam: int | None = None   # mijozga ko'rinadigan katalog raqami (rasm fayli: "001-Nom.png" -> 1)
+    kalitlar: str = ""         # AI yozgan qidiruv so'zlari: ruscha, inglizcha, kirillcha, xalq nomlari
+    nom_ru: str = ""           # AI tarjimalari (ilovada til tanlanganda ko'rinadi)
+    nom_en: str = ""
+    nom_kr: str = ""           # o'zbekcha kirill yozuvida
+    qoldiq: int | None = None  # omborda necha dona (None = hisoblanmaydi, 0 = tugagan)
+    bolim_id: int | None = None  # eng aniq bo'lim (bot/bolimlar.py)
+    rang: str = ""               # filtr: "qizil,sariq"
+    yosh: int | None = None      # filtr: necha yoshdan
+    material: str = ""           # filtr: "yogoch"
 
     def public(self) -> dict:
         """Ilova (Mini App) uchun: ichki maydonlarsiz."""
         return {"id": self.id, "raqam": fmt_raqam(self.raqam), "name": self.name, "price": self.price,
-                "note": self.note, "kategoriya": self.kategoriya or "Boshqa", "v": int(self.updated_at)}
+                "note": self.note, "kategoriya": self.kategoriya or "Boshqa", "v": int(self.updated_at),
+                "s": f"{self.kalitlar} {self.tavsif}".strip(),
+                "ru": self.nom_ru, "en": self.nom_en, "kr": self.nom_kr,   # s: qidiruv, ru/en/kr: til
+                "q": self.qoldiq,                                         # q: omborda qolgan (None = noma'lum)
+                "b": self.bolim_id, "rang": [r for r in self.rang.split(",") if r],   # b: bo'lim; filtrlar
+                "yosh": self.yosh, "mat": self.material}
 
     @property
     def title(self) -> str:
@@ -153,13 +188,46 @@ class Catalog:
                          ("rotate", "INTEGER NOT NULL DEFAULT 0"),      # asl rasmni qancha burish (soat yo'nalishida)
                          ("rejim", "TEXT NOT NULL DEFAULT 'auto'"),     # auto: fon olinadi | asl: rasm o'zi joylanadi
                          ("ishlov", "TEXT NOT NULL DEFAULT ''"),        # '' tayyor | jarayonda | xato
-                         ("raqam", "INTEGER")):                          # rasm faylidagi tartib raqami (001 -> 1)
+                         ("raqam", "INTEGER"),                          # rasm faylidagi tartib raqami (001 -> 1)
+                         ("kalitlar", "TEXT NOT NULL DEFAULT ''"),       # qidiruv so'zlari (ko'p tilda)
+                         ("vektor", "BLOB"),                               # ma'no bo'yicha qidiruv (embedding)
+                         ("qidiruv_hash", "TEXT NOT NULL DEFAULT ''"),  # nom+tavsif o'zgarsa qayta hisoblanadi
+                         ("nom_ru", "TEXT NOT NULL DEFAULT ''"),          # nom tarjimalari (ilova tili)
+                         ("nom_en", "TEXT NOT NULL DEFAULT ''"),
+                         ("nom_kr", "TEXT NOT NULL DEFAULT ''"),          # o'zbekcha kirill yozuvida
+                         ("tarjima_hash", "TEXT NOT NULL DEFAULT ''"),   # nom o'zgarsa qayta tarjima qilinadi
+                         ("qoldiq", "INTEGER")):                          # omborda necha dona (NULL = hisoblanmaydi)
             if col not in cols:
                 self.db.execute(f"ALTER TABLE products ADD COLUMN {col} {ddl}")
         self.db.commit()
+        from .inventory import migrate as ombor_migrate   # (aylanma import bo'lmasin: shu yerda)
+        ombor_migrate(self.db)
+        self._qoldiqni_omborga_kochir()
+        self.bolimlar = Bolimlar(self.db)
+
+    def _qoldiqni_omborga_kochir(self) -> None:
+        """Bir martalik: admin paneldan products.qoldiq ga yozilgan sonlar ombor jadvaliga o'tadi."""
+        rows = self.db.execute("SELECT id, qoldiq FROM products WHERE qoldiq IS NOT NULL").fetchall()
+        if not rows:
+            return
+        now = int(time.time())
+        with self.db:
+            for pid, qty in rows:
+                if not self.db.execute("SELECT 1 FROM inventory WHERE product_id=?", (pid,)).fetchone():
+                    self.db.execute("INSERT INTO inventory(product_id, quantity) VALUES (?, ?)", (pid, max(0, qty)))
+                    self.db.execute("INSERT INTO inventory_movements(product_id, delta, request_id, created_at) "
+                                    "VALUES (?, ?, ?, ?)", (pid, max(0, qty), f"initial:{pid}", now))
+                self.db.execute("UPDATE products SET qoldiq=NULL WHERE id=?", (pid,))
 
     def _row(self, r) -> Product:
         return Product(*r)
+
+    def price_history(self, pid: int) -> list[dict]:
+        rows = self.db.execute(
+            "SELECT previous_price, price, created_at FROM catalog_price_changes "
+            "WHERE product_id=? ORDER BY id DESC LIMIT 50", (pid,)
+        )
+        return [dict(previous_price=previous, price=price, created_at=created) for previous, price, created in rows]
 
     def photo_path(self, pid: int) -> Path:
         """Tayyor (ishlov berilgan) rasm."""
@@ -195,9 +263,14 @@ class Catalog:
         return self.get(pid)
 
     def create(self, name: str, price: int | None, note: str, kategoriya: str) -> Product:
+        with self.db:
+            return self.insert(name, price, note, kategoriya)
+
+    def insert(self, name: str, price: int | None, note: str, kategoriya: str) -> Product:
+        """Insert within the caller's transaction."""
         cur = self.db.execute("INSERT INTO products(name, price, note, photo_file_id, kategoriya, updated_at) "
                               "VALUES(?,?,?,?,?,?)", (name, price, note, "", kategoriya, time.time()))
-        self.db.commit()
+        default_bolim(self.db, cur.lastrowid, kategoriya)
         return self.get(cur.lastrowid)
 
     def upsert(self, name: str, price: int | None, note: str, photo_file_id: str) -> tuple[Product, bool]:
@@ -213,6 +286,7 @@ class Catalog:
                 "INSERT INTO products(name, price, note, photo_file_id, updated_at) VALUES(?,?,?,?,?)",
                 (name, price, note, photo_file_id, now))
             pid, new = cur.lastrowid, True
+            default_bolim(self.db, pid, "")
         self.db.commit()
         return self.get(pid), new
 
@@ -230,7 +304,8 @@ class Catalog:
             p = self.by_raqam(int(w))
             if p:
                 return [p]
-        return [p for p in self.all() if w in p.name.lower() or w in p.note.lower() or w in p.tavsif.lower()]
+        return [p for p in self.all() if w in p.name.lower() or w in p.note.lower() or w in p.tavsif.lower()
+                or w in p.kalitlar.lower()]
 
     def by_raqam(self, raqam: int) -> Product | None:
         r = self.db.execute(f"SELECT {COLS} FROM products WHERE raqam=? AND active=1 ORDER BY id DESC LIMIT 1",
@@ -270,6 +345,38 @@ class Catalog:
         self.db.execute("UPDATE products SET kategoriya=?, updated_at=? WHERE id=? AND active=1",
                         (kategoriya, time.time(), pid))
         self.db.commit()
+        self.bolimlar.set_root_by_name(pid, kategoriya)   # bo'limlar daraxtida ham shu ildizga
+        return self.get(pid)
+
+    def set_qoldiq(self, pid: int, qoldiq: int | None) -> Product | None:
+        """Admin paneldan: sotuvga ochiq qoldiqni (band qilinganlarsiz) belgilaydi. None = qoldiq yuritilmaydi.
+
+        Ombordagi fizik son = kiritilgan son + buyurtmalarga band qilingan son. Har o'zgarish ombor
+        harakati sifatida yoziladi (kassadagi sanoq shu orqali o'zgarishni sezadi).
+        Band qilingan buyurtmasi bor mahsulotni "yuritilmaydi" qilib bo'lmaydi -> ValueError.
+        """
+        p = self.get(pid)
+        if p is None or p.qoldiq == qoldiq:
+            return p
+        with self.db:
+            row = self.db.execute("SELECT i.quantity, i.quantity - a.quantity FROM inventory i "
+                                  "JOIN available_inventory a USING (product_id) WHERE i.product_id=?", (pid,)).fetchone()
+            physical, band = row if row else (0, 0)
+            if qoldiq is None:
+                if band:
+                    raise ValueError(f"{band} dona buyurtmaga band qilingan: avval buyurtmani yakunlang yoki bekor qiling")
+                if self.db.execute("SELECT 1 FROM inventory WHERE product_id=? AND (barcode IS NOT NULL OR weight_g>0)",
+                                   (pid,)).fetchone():
+                    raise ValueError("Mahsulot kassada (shtrix-kod/vazn bilan) yuritiladi: qoldiqni bo'sh emas, 0 qiling")
+                self.db.execute("DELETE FROM inventory WHERE product_id=?", (pid,))
+                yangi = 0
+            else:
+                yangi = qoldiq + band
+                self.db.execute("INSERT INTO inventory(product_id, quantity) VALUES (?, ?) "
+                                "ON CONFLICT(product_id) DO UPDATE SET quantity=excluded.quantity", (pid, yangi))
+            if yangi != physical:
+                self.db.execute("INSERT INTO inventory_movements(product_id, delta, request_id, created_at) "
+                                "VALUES (?, ?, ?, ?)", (pid, yangi - physical, f"admin:{time.time_ns()}", int(time.time())))
         return self.get(pid)
 
     def set_price(self, pid: int, price: int | None) -> Product | None:

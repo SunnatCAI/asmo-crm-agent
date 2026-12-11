@@ -43,7 +43,7 @@
   .chip.on { background: var(--grad); color: #fff; }
 
   /* Pastki menyu */
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(6, 1fr);
     background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .nav button { padding: 8px 0 7px; font-size: 11px; color: var(--hint); display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .nav button b { font-size: 20px; line-height: 1; font-weight: 400; }
@@ -73,6 +73,19 @@
   pre.report { white-space: pre-wrap; font: inherit; margin: 0; }
   textarea.bilim { min-height: 55vh; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .empty { text-align: center; color: var(--hint); padding: 36px 16px; }
+  .user { padding: 11px 0; }
+  .user + .user { border-top: 1px solid var(--line); }
+  .user .top { display: flex; justify-content: space-between; gap: 8px; }
+  .user .t { font-weight: 700; }
+  .user .loc { font-size: 13px; margin-top: 3px; }
+  .stat { margin: 0 12px; }
+  .to-shop { display: inline-block; margin: 10px 12px 0; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  h3.sub { font-size: 16px; margin: 14px 12px 2px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin: 4px 0 12px; }
+  .seg button { height: 38px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--card); color: var(--purple); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .acts { display: flex; gap: 6px; flex: none; }
+  .acts .btn { height: 34px; padding: 0 10px; font-size: 12.5px; }
 
   /* Oyna */
   .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
@@ -91,19 +104,87 @@
   .pick { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; aspect-ratio: 1;
     border: 2px dashed var(--line); border-radius: 16px; color: var(--hint); font-weight: 600; background: var(--bg); overflow: hidden; }
   .pick img { width: 100%; height: 100%; object-fit: cover; }
+  /* Bo'limlar daraxti */
+  .tree .node { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .tree .node + .node { border-top: 1px solid var(--line); }
+  .tree .node .ic { width: 40px; height: 40px; border-radius: 50%; flex: none; background: linear-gradient(160deg, #f4f0ff, #e6ddfb);
+    overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--purple); font-weight: 800; }
+  .tree .node .ic img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; padding: 3px; }
+  .tree .node .mid { flex: 1; min-width: 0; cursor: pointer; }
+  .tree .node .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree .node.l0 .t { font-weight: 800; }
+  .tree .mv { width: 30px; height: 30px; border-radius: 9px; background: var(--bg); color: var(--hint); flex: none; }
+  .aibox .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; margin: 8px 0 4px; }
+  .aibox .bar i { display: block; height: 100%; background: var(--grad); transition: width .4s; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 999px; background: var(--bg);
+    font-size: 13px; font-weight: 600; border: 1.5px solid transparent; }
+  .sw i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .sw.on { border-color: var(--purple); color: var(--purple); background: color-mix(in srgb, var(--purple) 8%, var(--card)); }
+  .rainbow { background: conic-gradient(#e5484d, #ffd23f, #30a46c, #2f6fe4, #8e4ec6, #e5484d); }
+  .path { font-size: 12.5px; color: var(--purple); font-weight: 600; }
   .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
     background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; flex: none; }
+  .nav button b svg.i { width: 23px; height: 23px; stroke-width: 1.8; vertical-align: 0; }
+  .btn svg.i, .sub svg.i, .pill svg.i { margin-right: 5px; }
+  .pick svg.i { width: 30px; height: 30px; stroke-width: 1.6; color: var(--purple); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide ikonkalari (ISC litsenziya, https://lucide.dev) -->
+  <symbol id="l-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
+  <symbol id="l-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+  <symbol id="l-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+  <symbol id="l-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /> <circle cx="12" cy="13" r="3" /></symbol>
+  <symbol id="l-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+  <symbol id="l-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></symbol>
+  <symbol id="l-compass" viewBox="0 0 24 24"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></symbol>
+  <symbol id="l-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /></symbol>
+  <symbol id="l-file-spreadsheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" /></symbol>
+  <symbol id="l-folder-tree" viewBox="0 0 24 24"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" /> <path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" /> <path d="M3 5a2 2 0 0 0 2 2h3" /> <path d="M3 3v13a2 2 0 0 0 2 2h3" /></symbol>
+  <symbol id="l-hand-heart" viewBox="0 0 24 24"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /> <path d="m2 15 6 6" /> <path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" /></symbol>
+  <symbol id="l-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+  <symbol id="l-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+  <symbol id="l-list" viewBox="0 0 24 24"><path d="M3 12h.01" /> <path d="M3 18h.01" /> <path d="M3 6h.01" /> <path d="M8 12h13" /> <path d="M8 18h13" /> <path d="M8 6h13" /></symbol>
+  <symbol id="l-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="l-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol>
+  <symbol id="l-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+  <symbol id="l-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+  <symbol id="l-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+  <symbol id="l-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></symbol>
+  <symbol id="l-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+  <symbol id="l-send-horizontal" viewBox="0 0 24 24"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" /> <path d="M6 12h16" /></symbol>
+  <symbol id="l-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="l-shopping-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1" /> <circle cx="19" cy="21" r="1" /> <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></symbol>
+  <symbol id="l-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+  <symbol id="l-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /></symbol>
+  <symbol id="l-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol>
+  <symbol id="l-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /> <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" /> <path d="M2 7h20" /> <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></symbol>
+  <symbol id="l-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="l-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M15 18H9" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></symbol>
+  <symbol id="l-user-round-check" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6" /> <circle cx="10" cy="8" r="5" /> <path d="m16 19 2 2 4-4" /></symbol>
+  <symbol id="l-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+  <symbol id="l-wand-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></symbol>
+</svg>
 <div id="denied" class="empty" hidden></div>
 
 <main id="app" hidden>
+  <a href="/shop" class="to-shop">‹ Do'konga qaytish</a>
   <!-- Mahsulotlar -->
   <section data-tab="mahsulot">
-    <div class="head"><h1>Mahsulotlar</h1><button class="btn" id="newBtn">＋ Yangi</button></div>
+    <div class="head"><h1>Mahsulotlar</h1><span style="display:flex;gap:8px"><button class="btn ghost" id="bolBtn"><svg class="i"><use href="#l-folder-tree"/></svg>Bo'limlar</button><button class="btn" id="newBtn">＋ Yangi</button></span></div>
     <input class="inp search" id="pq" type="search" placeholder="Qidirish..." style="width:calc(100% - 24px)">
     <div class="box" id="plist"></div>
+  </section>
+
+  <!-- Bo'limlar daraxti -->
+  <section data-tab="bolim" hidden>
+    <div class="head"><h1>Bo'limlar</h1><span style="display:flex;gap:8px"><button class="btn ghost" data-go="mahsulot">‹ Mahsulotlar</button><button class="btn" id="bAddRoot">＋ Bo'lim</button></span></div>
+    <p class="muted" style="margin:0 12px">Mijoz ilovada shu daraxtni ko'radi: bo'lim ichida pastki bo'limlar doira bo'lib chiqadi. Bo'sh bo'limlar ilovada ko'rinmaydi.</p>
+    <div class="box aibox" id="aibox"></div>
+    <div class="box tree" id="btree"></div>
   </section>
 
   <!-- Buyurtmalar -->
@@ -129,26 +210,43 @@
       <button class="btn full" id="bsave" style="margin-top:10px">Saqlash</button></div>
   </section>
 
+  <!-- Ilovada ro'yxatdan o'tgan mijozlar -->
+  <section data-tab="mijoz" hidden>
+    <div class="head"><h1>Mijozlar</h1><span style="display:flex;gap:8px"><button class="btn" id="uExcel"><svg class="i"><use href="#l-file-spreadsheet"/></svg>Excel</button><button class="btn ghost" id="uRefresh" aria-label="Yangilash"><svg class="i"><use href="#l-refresh-cw"/></svg></button></span></div>
+    <p class="muted stat" id="ustat"></p>
+    <input class="inp search" id="uq" type="search" placeholder="Ism, telefon yoki mahalla..." style="width:calc(100% - 24px)">
+    <div class="chips" id="uchips"></div>
+    <div class="box" id="ulist"></div>
+  </section>
+
   <!-- Adminlar -->
   <section data-tab="admin" hidden>
-    <div class="head"><h1>Adminlar</h1></div>
+    <div class="head"><h1>Jamoa</h1></div>
+    <h3 class="sub"><svg class="i"><use href="#l-crown"/></svg>Adminlar</h3>
+    <p class="muted stat">Hamma bo'limlar, shu jumladan bot ma'lumotlari va jamoani boshqarish.</p>
     <div class="box" id="alist"></div>
+    <h3 class="sub"><svg class="i"><use href="#l-briefcase"/></svg>Xodimlar</h3>
+    <p class="muted stat">Mahsulotlar, buyurtmalar, mijozlar va hisobot. Bot ma'lumotlari va jamoa bo'limi ko'rinmaydi.</p>
+    <div class="box" id="xlist"></div>
     <div class="box">
-      <b>Yangi admin qo'shish</b>
+      <b>Jamoaga qo'shish</b>
       <p class="muted">Odam botga <b>/id</b> deb yozsa, Telegram ID raqamini ko'radi. O'sha raqamni shu yerga kiriting.</p>
       <label class="field"><span>Telegram ID</span><input id="aid" inputmode="numeric" placeholder="123456789"></label>
       <label class="field"><span>Ismi (ixtiyoriy)</span><input id="aname" maxlength="60" placeholder="Masalan: Dilnoza (sotuvchi)"></label>
+      <span class="muted">Kim bo'lib qo'shilsin</span>
+      <div class="seg" id="arol"><button data-rol="xodim" class="on"><svg class="i"><use href="#l-briefcase"/></svg>Xodim</button><button data-rol="admin"><svg class="i"><use href="#l-crown"/></svg>Admin</button></div>
       <button class="btn full" id="aadd">Qo'shish</button>
     </div>
   </section>
 </main>
 
 <nav class="nav" id="nav" hidden>
-  <button data-go="mahsulot" class="on"><b>📦</b>Mahsulot</button>
-  <button data-go="buyurtma"><b>🧾</b>Buyurtma</button>
-  <button data-go="hisobot"><b>📊</b>Hisobot</button>
-  <button data-go="bilim"><b>📝</b>Ma'lumot</button>
-  <button data-go="admin"><b>👥</b>Adminlar</button>
+  <button data-go="mahsulot" class="on"><b><svg class="i"><use href="#l-package"/></svg></b>Mahsulot</button>
+  <button data-go="buyurtma"><b><svg class="i"><use href="#l-receipt"/></svg></b>Buyurtma</button>
+  <button data-go="hisobot"><b><svg class="i"><use href="#l-chart-column"/></svg></b>Hisobot</button>
+  <button data-go="mijoz"><b><svg class="i"><use href="#l-hand-heart"/></svg></b>Mijozlar</button>
+  <button data-go="bilim"><b><svg class="i"><use href="#l-notebook-pen"/></svg></b>Ma'lumot</button>
+  <button data-go="admin"><b><svg class="i"><use href="#l-users"/></svg></b>Jamoa</button>
 </nav>
 
 <div id="sheetWrap" hidden><div class="sheet-bg" data-close></div><div class="sheet" id="sheet"></div></div>
@@ -158,10 +256,11 @@
 (() => {
   const tg = window.Telegram && Telegram.WebApp;
   const $ = (id) => document.getElementById(id);
+  const LI = (n) => `<svg class="i"><use href="#l-${n}"/></svg>`;   // Lucide ikonkasi
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmt = (n) => (n || 0).toLocaleString("ru-RU").replace(/ /g, " ") + " so'm";
   const norm = (s) => String(s || "").toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
-  let META = {}, products = [], orders = [], ostage = "faol", bfile = "", bfiles = {}, pollT = null, onFile = null;
+  let META = {}, BOL = [], products = [],orders = [], ostage = "faol", bfile = "", bfiles = {}, pollT = null, onFile = null;
 
   if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("secondary_bg_color"); } catch {} tg.BackButton.onClick(closeSheet); }
 
@@ -191,28 +290,34 @@
       return;
     }
     $("app").hidden = false; $("nav").hidden = false;
+    if (META.rol !== "admin") {   // xodim: bot ma'lumotlari va jamoa bo'limlari yo'q
+      for (const tab of ["bilim", "admin"]) { document.querySelector(`[data-go="${tab}"]`).remove(); document.querySelector(`[data-tab="${tab}"]`).remove(); }
+      $("nav").style.gridTemplateColumns = "repeat(4, 1fr)";
+    }
     $("ochips").innerHTML = [["faol", "Faol"], ["hammasi", "Hammasi"], ...META.bosqichlar]
       .map(([v, l]) => `<button class="chip${v === ostage ? " on" : ""}" data-ost="${v}">${esc(l)}</button>`).join("");
     $("bchips").innerHTML = Object.entries(META.bilim).map(([f, l], i) => `<button class="chip${i ? "" : " on"}" data-bf="${f}">${esc(l)}</button>`).join("");
-    loadProducts();
+    loadProducts(); loadBolimlar();
   }
 
   function go(tab) {
     document.querySelectorAll("[data-tab]").forEach((s) => (s.hidden = s.dataset.tab !== tab));
-    document.querySelectorAll("[data-go]").forEach((b) => b.classList.toggle("on", b.dataset.go === tab));
+    document.querySelectorAll("[data-go]").forEach((b) => b.classList.toggle("on", b.dataset.go === (tab === "bolim" ? "mahsulot" : tab)));
     window.scrollTo(0, 0);
     if (tab === "mahsulot") loadProducts();
+    if (tab === "bolim") loadBolimlar();
     if (tab === "buyurtma") loadOrders();
     if (tab === "hisobot") loadReport(document.querySelector("#rchips .on").dataset.davr);
     if (tab === "bilim") loadBilim();
     if (tab === "admin") loadAdmins();
+    if (tab === "mijoz") loadUsers();
   }
 
   // ---------- Mahsulotlar ----------
   const img = (p, w = 400) => `/api/rasm/${p.id}?w=${w}&v=${p.v}`;
   function statusPill(p) {
-    if (p.ishlov === "jarayonda") return '<span class="pill wait">⏳ Rasm saqlanmoqda</span>';
-    if (p.ishlov === "xato") return '<span class="pill err">⚠️ Rasm xatosi</span>';
+    if (p.ishlov === "jarayonda") return '<span class="pill wait">' + LI("hourglass") + 'Rasm saqlanmoqda</span>';
+    if (p.ishlov === "xato") return '<span class="pill err">' + LI("triangle-alert") + 'Rasm xatosi</span>';
     return "";
   }
   async function loadProducts() {
@@ -223,19 +328,100 @@
   }
   function renderProducts() {
     const q = norm($("pq").value.trim());
-    const list = products.filter((p) => !q || norm(p.name + " " + p.note + " " + p.kategoriya).includes(q));
+    const list = products.filter((p) => !q || norm(p.name + " " + p.note + " " + (p.yol || p.kategoriya)).includes(q));
     $("plist").innerHTML = list.length ? list.map((p) => `
       <div class="item" data-edit="${p.id}">
-        ${p.rasm ? `<img src="${img(p)}" alt="">` : '<div class="pick" style="width:60px;height:60px;aspect-ratio:auto">📷</div>'}
+        ${p.rasm ? `<img src="${img(p)}" alt="">` : '<div class="pick" style="width:60px;height:60px;aspect-ratio:auto">' + LI("image") + '</div>'}
         <div class="mid"><div class="t">${esc(p.name)}</div>
-          <div>${p.price == null ? '<span class="muted">kelishiladi</span>' : `<b>${fmt(p.price)}</b>`} · <span class="muted">${esc(p.kategoriya)}</span></div>
+          <div>${p.price == null ? '<span class="muted">kelishiladi</span>' : `<b>${fmt(p.price)}</b>`} · <span class="muted">${esc(p.yol || p.kategoriya)}</span>${p.q == null ? "" : p.q === 0 ? ' · <span class="pill err">Tugagan</span>' : ` · <span class="muted">${LI("package")} ${p.q} ta</span>`}</div>
           ${statusPill(p)}</div>
         <span class="muted">›</span></div>`).join("")
       : `<div class="empty">${products.length ? "Topilmadi" : "Hali mahsulot yo'q. «＋ Yangi» tugmasini bosing."}</div>`;
   }
 
-  function katOptions(sel) {
-    return `<option value="">🤖 AI o'zi tanlasin</option>` + META.kategoriyalar.map((k) => `<option${k === sel ? " selected" : ""}>${esc(k)}</option>`).join("");
+  // ---------- Bo'limlar daraxti ----------
+  let aiPollT = null;
+  const kids = (pid) => BOL.filter((b) => b.parent === pid);
+  function walk(pid = null, depth = 0, out = []) {   // daraxt tartibida: [bo'lim, chuqurlik]
+    for (const b of kids(pid)) { out.push([b, depth]); walk(b.id, depth + 1, out); }
+    return out;
+  }
+  function bolimOptions(sel, aiOpt) {
+    return (aiOpt ? `<option value="">AI o'zi tanlasin</option>` : "")
+      + walk().map(([b, d]) => `<option value="${b.id}"${b.id === sel ? " selected" : ""}>${" ".repeat(d)}${d ? "› " : ""}${esc(b.nom)}</option>`).join("");
+  }
+  async function loadBolimlar() {
+    try { const d = await api("/bolimlar"); BOL = d.bolimlar; renderBolimlar(d.ai); }
+    catch (e) { $("btree").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+  function renderBolimlar(ai) {
+    const admin = META.rol === "admin";
+    $("bAddRoot").hidden = !admin;
+    const pct = ai && ai.jami ? Math.round((ai.tayyor + ai.xato) * 100 / ai.jami) : 0;
+    $("aibox").innerHTML = ai && ai.ish
+      ? `<b>${LI("sparkles")} AI mahsulotlarni ajratyapti...</b><div class="bar"><i style="width:${pct}%"></i></div>
+         <span class="muted">${ai.tayyor + ai.xato} / ${ai.jami}${ai.xato ? ` · ${ai.xato} tasini ajrata olmadi` : ""}. Panelni yopsangiz ham davom etadi.</span>`
+      : `<b>${LI("sparkles")} AI bilan ajratish</b><p class="muted" style="margin:4px 0 10px">AI har mahsulot rasmiga qarab eng mos bo'limni, rangini,
+         yoshini va materialini yozadi (aniqlay olmasa bo'sh qoldiradi). Keyin istalganini qo'lda tuzatasiz.</p>
+         ${ai && ai.jami ? `<p class="muted" style="margin:0 0 8px">Oxirgi marta: ${ai.tayyor} ta ajratildi${ai.xato ? `, ${ai.xato} tasi qoldi` : ""}.</p>` : ""}
+         ${admin ? `<div class="row2"><button class="btn ghost" data-ai="0">Yangilarini</button><button class="btn ghost" data-ai="1">Hammasini qaytadan</button></div>` : ""}`;
+    clearTimeout(aiPollT);
+    if (ai && ai.ish) aiPollT = setTimeout(loadBolimlar, 4000);
+    const byId = Object.fromEntries(products.map((p) => [p.id, p]));
+    $("btree").innerHTML = walk().map(([b, d]) => {
+      const p = byId[b.rasm];
+      return `<div class="node l${d}" style="padding-left:${d * 18}px">
+        <div class="ic">${p ? `<img src="${img(p, 120)}" alt="">` : esc(b.nom[0] || "?")}</div>
+        <div class="mid" data-bedit="${b.id}"><div class="t">${esc(b.nom)}</div><div class="muted">${b.n} ta mahsulot</div></div>
+        ${admin ? `<button class="mv" data-bmv="${b.id}" data-d="-1" aria-label="Yuqoriga">↑</button><button class="mv" data-bmv="${b.id}" data-d="1" aria-label="Pastga">↓</button>` : ""}
+      </div>`;
+    }).join("") || '<div class="empty">Bo\'lim yo\'q</div>';
+  }
+  function bolimSheet(id, parent) {
+    const b = id ? BOL.find((x) => x.id === id) : {nom: "", ru: "", en: "", kr: "", rasm: null, parent};
+    if (!b) return;
+    const admin = META.rol === "admin", path = [];
+    for (let x = BOL.find((y) => y.id === (id ? b.parent : parent)); x; x = BOL.find((y) => y.id === x.parent)) path.unshift(x.nom);
+    const sub = new Set(id ? walk(id).map(([x]) => x.id).concat(id) : []);
+    const cover = products.filter((p) => sub.has(p.b));
+    openSheet(`<h1 style="margin-bottom:4px">${id ? "Bo'limni tahrirlash" : "Yangi bo'lim"}</h1>
+      ${path.length ? `<div class="path">${esc(path.join(" › "))} ›</div>` : ""}
+      <label class="field"><span>Nomi (o'zbekcha) *</span><input id="b_nom" maxlength="60" value="${esc(b.nom)}"${admin ? "" : " disabled"}></label>
+      <div class="row2">
+        <label class="field"><span>Ruscha</span><input id="b_ru" maxlength="60" value="${esc(b.ru)}"${admin ? "" : " disabled"}></label>
+        <label class="field"><span>Inglizcha</span><input id="b_en" maxlength="60" value="${esc(b.en)}"${admin ? "" : " disabled"}></label>
+      </div>
+      <label class="field"><span>Kirillcha</span><input id="b_kr" maxlength="60" value="${esc(b.kr)}"${admin ? "" : " disabled"}></label>
+      ${id ? `<label class="field"><span>Doira rasmi</span><select id="b_rasm"${admin ? "" : " disabled"}><option value="">Avtomatik (shu bo'limdagi mahsulot)</option>
+        ${cover.map((p) => `<option value="${p.id}"${p.id === b.rasm ? " selected" : ""}>${p.raqam ? "№" + esc(p.raqam) + " " : ""}${esc(p.name)}</option>`).join("")}</select></label>` : ""}
+      ${admin ? `<button class="btn full" id="b_save" data-bid="${id || ""}" data-parent="${parent ?? ""}">Saqlash</button>
+        ${id ? `<button class="btn full ghost" data-bnew="${id}" style="margin-top:8px">＋ Ichiga bo'lim qo'shish</button>
+        <button class="btn full danger" id="b_del" data-bid="${id}" style="margin-top:8px">Bo'limni o'chirish</button>` : ""}`
+        : '<p class="muted">Bo\'limlarni faqat admin o\'zgartiradi.</p>'}`);
+  }
+  async function bolimSave(t) {
+    const id = t.dataset.bid, parent = t.dataset.parent;
+    const b = {nom: $("b_nom").value.trim(), ru: $("b_ru").value.trim(), en: $("b_en").value.trim(), kr: $("b_kr").value.trim()};
+    if (!b.nom) return toast("Nomini yozing");
+    if (id) b.rasm = $("b_rasm").value; else b.parent = parent === "" ? null : +parent;
+    try { await api(id ? `/bolim/${id}` : "/bolim", {json: b}); closeSheet(); toast("Saqlandi ✓"); loadBolimlar(); loadProducts(); }
+    catch (e) { toast(e.message); }
+  }
+
+  // Mahsulot kartasidagi bo'lim va filtr maydonlari
+  function attrHtml(p) {
+    const rang = new Set(p.rang || []);
+    const sw = Object.entries(META.ranglar).map(([k, [nom, hex]]) => `<button type="button" class="sw${rang.has(k) ? " on" : ""}" data-rang="${k}">
+      <i class="${hex ? "" : "rainbow"}" style="${hex ? "background:" + hex : ""}"></i>${esc(nom)}</button>`).join("");
+    return `<label class="field"><span>Bo'lim</span><select id="e_bol">${bolimOptions(p.b, false)}</select></label>
+      <span class="muted">Rangi</span><div class="swatches" id="e_rang">${sw}</div>
+      <div class="row2">
+        <label class="field"><span>Necha yoshdan</span><select id="e_yosh"><option value="">Noma'lum</option>
+          ${META.yoshlar.map((y) => `<option value="${y}"${y === p.yosh ? " selected" : ""}>${y}+ yosh</option>`).join("")}</select></label>
+        <label class="field"><span>Materiali</span><select id="e_mat"><option value="">Noma'lum</option>
+          ${Object.entries(META.materiallar).map(([k, n]) => `<option value="${k}"${k === p.mat ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      </div>
+      <button class="btn full ghost" id="e_ai" type="button">${LI("wand-sparkles")}AI rasmga qarab qayta aniqlasin</button>`;
   }
 
   function openSheet(html) { $("sheet").innerHTML = '<div class="grip"></div>' + html; $("sheetWrap").hidden = false; if (tg) tg.BackButton.show(); }
@@ -248,21 +434,23 @@
     const busy = p.ishlov === "jarayonda";
     openSheet(`
       <div class="preview"><img src="${img(p, 900)}" alt="">
-        ${busy ? '<div class="state">⏳ Rasm saqlanmoqda...</div>' : ""}
-        ${p.ishlov === "xato" ? '<div class="state">⚠️ Rasm saqlanmadi. Boshqa rasm yuklab ko\'ring.</div>' : ""}</div>
+        ${busy ? '<div class="state">' + LI("hourglass") + ' Rasm saqlanmoqda...</div>' : ""}
+        ${p.ishlov === "xato" ? '<div class="state">' + LI("triangle-alert") + ' Rasm saqlanmadi. Boshqa rasm yuklab ko\'ring.</div>' : ""}</div>
       <div class="tools" style="grid-template-columns:repeat(3,1fr)">
         <button data-rot="-90" ${busy || !p.asl ? "disabled" : ""}><b>↺</b>Chapga</button>
         <button data-rot="90" ${busy || !p.asl ? "disabled" : ""}><b>↻</b>O'ngga</button>
-        <button data-photo="${p.id}" ${busy ? "disabled" : ""}><b>📷</b>Almashtirish</button>
+        <button data-photo="${p.id}" ${busy ? "disabled" : ""}><b>${LI("camera")}</b>Almashtirish</button>
       </div>
       <p class="muted" style="margin:2px 0 6px">Rasm yuklanganidek ko'rsatiladi. Tayyor rasmni (oq fon, logo) o'zingiz tayyorlab yuklang.</p>
       <label class="field"><span>Nomi</span><input id="e_nom" value="${esc(p.name)}" maxlength="120"></label>
       <div class="row2">
         <label class="field"><span>Narxi (so'm)</span><input id="e_narx" inputmode="numeric" value="${p.price ?? ""}" placeholder="kelishiladi"></label>
-        <label class="field"><span>Bo'lim</span><select id="e_kat">${katOptions(p.kategoriya)}</select></label>
+        <label class="field"><span>${LI("package")} Omborda (dona)</span><input id="e_q" inputmode="numeric" value="${p.q ?? ""}" placeholder="hisoblanmaydi"></label>
       </div>
+      <p class="muted" style="margin:-6px 0 8px">Ombor: bo'sh = ko'rsatilmaydi, 0 = tugagan.</p>
+      ${attrHtml(p)}
       <label class="field"><span>Qo'shimcha ma'lumot (o'lcham, rang...)</span><textarea id="e_izoh" rows="2" maxlength="500">${esc(p.note)}</textarea></label>
-      <label class="field"><span>🤖 AI tavsifi (bot mijoz yozganini shu bilan solishtiradi)</span><textarea id="e_tavsif" rows="3" maxlength="1000">${esc(p.tavsif)}</textarea></label>
+      <label class="field"><span>${LI("sparkles")} AI tavsifi (bot mijoz yozganini shu bilan solishtiradi)</span><textarea id="e_tavsif" rows="3" maxlength="1000">${esc(p.tavsif)}</textarea></label>
       <button class="btn full" id="e_save">Saqlash</button>
       <button class="btn full danger" id="e_del" style="margin-top:8px">Katalogdan olib tashlash</button>`);
   }
@@ -275,21 +463,23 @@
   function newSheet() {
     editingId = null; let photo = null;
     openSheet(`<h1 style="margin-bottom:10px">Yangi mahsulot</h1>
-      <button class="pick" id="n_pick" style="width:100%"><span style="font-size:34px">📷</span>Rasm tanlash yoki suratga olish</button>
+      <button class="pick" id="n_pick" style="width:100%">${LI("camera")}Rasm tanlash yoki suratga olish</button>
       <p class="muted">Tayyor rasmni yuklang: rasm qanday bo'lsa, ilovada shunday ko'rinadi.</p>
       <label class="field"><span>Nomi *</span><input id="n_nom" maxlength="120" placeholder="Masalan: Yog'och soat"></label>
       <div class="row2">
         <label class="field"><span>Narxi (so'm)</span><input id="n_narx" inputmode="numeric" placeholder="bo'sh = kelishiladi"></label>
-        <label class="field"><span>Bo'lim</span><select id="n_kat">${katOptions("")}</select></label>
+        <label class="field"><span>${LI("package")} Omborda (dona)</span><input id="n_q" inputmode="numeric" placeholder="bo'sh = hisoblanmaydi"></label>
       </div>
-      <label class="field"><span>Qo'shimcha ma'lumot</span><textarea id="n_izoh" rows="2" maxlength="500" placeholder="O'lcham, rang, nechta dona"></textarea></label>
+      <label class="field"><span>Bo'lim</span><select id="n_kat">${bolimOptions(null, true)}</select></label>
+      <p class="muted" style="margin:-6px 0 8px">${LI("sparkles")} AI rasmga qarab bo'lim, rang, yosh va materialni o'zi aniqlaydi.</p>
+      <label class="field"><span>Qo'shimcha ma'lumot</span><textarea id="n_izoh" rows="2" maxlength="500" placeholder="O'lcham, rang"></textarea></label>
       <button class="btn full" id="n_save">Qo'shish</button>`);
     $("n_pick").onclick = () => pickFile((f) => { photo = f; $("n_pick").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; });
     $("n_save").onclick = async () => {
       if (!photo) return toast("Rasm tanlang");
       if (!$("n_nom").value.trim()) return toast("Nomini yozing");
       const fd = new FormData(); fd.append("rasm", photo); fd.append("nom", $("n_nom").value.trim());
-      fd.append("narx", $("n_narx").value); fd.append("kategoriya", $("n_kat").value); fd.append("izoh", $("n_izoh").value);
+      fd.append("narx", $("n_narx").value); fd.append("bolim", $("n_kat").value); fd.append("izoh", $("n_izoh").value); fd.append("qoldiq", $("n_q").value);
       $("n_save").disabled = true; $("n_save").textContent = "Yuklanmoqda...";
       try { await api("/mahsulot", {form: fd}); closeSheet(); toast("Qo'shildi ✓"); loadProducts(); }
       catch (e) { toast(e.message); $("n_save").disabled = false; $("n_save").textContent = "Qo'shish"; }
@@ -300,8 +490,9 @@
   $("file").addEventListener("change", () => { const f = $("file").files[0]; if (f && onFile) onFile(f); });
 
   async function saveProduct() {
-    const b = {nom: $("e_nom").value.trim(), narx: $("e_narx").value, kategoriya: $("e_kat").value || products.find((x) => x.id == editingId).kategoriya,
-      izoh: $("e_izoh").value, tavsif: $("e_tavsif").value};
+    const b = {nom: $("e_nom").value.trim(), narx: $("e_narx").value, izoh: $("e_izoh").value, tavsif: $("e_tavsif").value,
+      qoldiq: $("e_q").value, bolim: $("e_bol").value, yosh: $("e_yosh").value, material: $("e_mat").value,
+      rang: [...document.querySelectorAll("#e_rang .sw.on")].map((x) => x.dataset.rang)};
     if (!b.nom) return toast("Nomini yozing");
     try { await api(`/mahsulot/${editingId}`, {json: b}); toast("Saqlandi ✓"); closeSheet(); loadProducts(); } catch (e) { toast(e.message); }
   }
@@ -315,12 +506,18 @@
   function renderOrders() {
     const list = orders.filter((o) => ostage === "hammasi" || (ostage === "faol" ? !["CUSTOMER", "BEKOR"].includes(o.bosqich) : o.bosqich === ostage));
     const opts = (cur) => META.bosqichlar.map(([v, l]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("");
+    const holdText = (hold) => {
+      if (hold.expires_at) return "Band: " + new Date(hold.expires_at * 1000).toLocaleString("uz-UZ",
+        {dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent"}) + " gacha";
+      return {expired: "Band muddati tugagan", cancelled: "Band bekor qilingan", fulfilled: "Ombordan chiqarilgan"}[hold.state] || "";
+    };
     $("olist").innerHTML = list.length ? list.map((o) => `
       <div class="order">
         <div class="top"><div class="t">${esc(o.nom)}</div><span class="muted">${o.sana ? new Date(o.sana).toLocaleDateString("ru-RU") : ""}</span></div>
         <div>${esc(o.mijoz || "—")} ${o.telefon ? `· <a href="tel:${esc(o.telefon)}">${esc(o.telefon)}</a>` : ""} ${o.telegram ? `· <a href="https://t.me/${esc(o.telegram.replace("@", ""))}">${esc(o.telegram)}</a>` : ""}</div>
         <div class="money"><span>Summa: <b>${o.summa ? fmt(o.summa) : "—"}</b></span>${o.tolangan ? `<span>To'langan: <b>${fmt(o.tolangan)}</b></span>` : ""}${o.qoldiq ? `<span>Qoldiq: <b style="color:var(--red)">${fmt(o.qoldiq)}</b></span>` : ""}</div>
         ${o.izoh ? `<div class="izoh" data-more>${esc(o.izoh)}</div>` : ""}
+        ${o.band ? `<div class="muted">${esc(holdText(o.band))}</div>` : ""}
         <select class="inp" data-stage="${o.id}">${opts(o.bosqich)}</select>
       </div>`).join("") : '<div class="empty">Bu bo\'limda buyurtma yo\'q</div>';
   }
@@ -337,35 +534,109 @@
     catch (e) { toast(e.message); }
   }
 
+  // ---------- Mijozlar (ilovada ro'yxatdan o'tganlar) ----------
+  let users = [], uvil = "";
+  const fold = (s) => norm(s).replace(/'/g, "");
+  async function loadUsers() {
+    $("ulist").innerHTML = '<div class="empty">Yuklanmoqda...</div>';
+    try { users = (await api("/mijozlar")).mijozlar; renderUsers(); }
+    catch (e) { $("ulist").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+  function renderUsers() {
+    const count = {};
+    for (const u of users) count[u.viloyat] = (count[u.viloyat] || 0) + 1;
+    if (uvil && !count[uvil]) uvil = "";
+    $("ustat").textContent = `Jami ${users.length} ta mijoz ro'yxatdan o'tgan. Excel tanlangan viloyat (yoki hammasi) ro'yxatini bot chatiga yuboradi.`;
+    $("uExcel").disabled = !users.length;
+    $("uchips").innerHTML = [["", `Hammasi (${users.length})`],
+      ...Object.entries(count).sort((a, b) => b[1] - a[1]).map(([v, n]) => [v, `${v} (${n})`])]
+      .map(([v, l]) => `<button class="chip${v === uvil ? " on" : ""}" data-uvil="${esc(v)}">${esc(l)}</button>`).join("");
+    const q = fold($("uq").value.trim()), qd = $("uq").value.replace(/\D/g, "");
+    const list = users.filter((u) => (!uvil || u.viloyat === uvil) && (!q ||
+      fold([u.ism, u.familiya, u.tuman, u.mahalla, u.telegram].join(" ")).includes(q) || (qd.length >= 3 && u.telefon.includes(qd))));
+    $("ulist").innerHTML = list.length ? list.map((u) => `
+      <div class="user">
+        <div class="top"><div class="t">${esc(u.ism)} ${esc(u.familiya)}</div><span class="muted">${esc(u.sana)}</span></div>
+        <div><a href="tel:+998${esc(u.telefon)}">+998 ${esc(u.telefon)}</a> · <a href="tg://user?id=${u.user_id}">Telegram</a>${u.telegram ? ` <span class="muted">${esc(u.telegram)}</span>` : ""}</div>
+        <div class="loc">${LI("map-pin")} ${esc(u.viloyat)}, ${esc(u.tuman)}, ${esc(u.mahalla)} MFY</div>
+      </div>`).join("") : `<div class="empty">${users.length ? "Hech kim topilmadi" : "Hali hech kim ro'yxatdan o'tmagan"}</div>`;
+  }
+
   // ---------- Adminlar ----------
+  let arol = "xodim";
   async function loadAdmins() {
     try {
       const d = await api("/adminlar");
-      $("alist").innerHTML = d.admins.map((a) => `<div class="item"><div class="mid"><div class="t">${esc(a.name || "Ismsiz")}${a.user_id == d.me ? " (siz)" : ""}</div>
-        <div class="muted">ID: ${a.user_id}</div></div>${a.user_id == d.me ? "" : `<button class="btn danger" data-adel="${a.user_id}">O'chirish</button>`}</div>`).join("");
+      const row = (a) => `<div class="item"><div class="mid"><div class="t">${esc(a.name || "Ismsiz")}${a.user_id == d.me ? " (siz)" : ""}</div>
+        <div class="muted">ID: ${a.user_id}</div></div>${a.user_id == d.me ? "" : `<div class="acts">
+          <button class="btn ghost" data-arol="${a.user_id}" data-to="${a.rol === "admin" ? "xodim" : "admin"}" data-name="${esc(a.name)}">${a.rol === "admin" ? LI("arrow-down") + "Xodim" : LI("arrow-up") + "Admin"}</button>
+          <button class="btn danger" data-adel="${a.user_id}">O'chirish</button></div>`}</div>`;
+      const ad = d.admins.filter((a) => a.rol === "admin"), xd = d.admins.filter((a) => a.rol !== "admin");
+      $("alist").innerHTML = ad.map(row).join("") || '<div class="empty">Admin yo\'q</div>';
+      $("xlist").innerHTML = xd.map(row).join("") || '<div class="empty">Hali xodim qo\'shilmagan</div>';
     } catch (e) { toast(e.message); }
   }
 
   // ---------- Hodisalar ----------
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("button, [data-edit], [data-more], [data-close]"); if (!t || t.disabled) return;
+    const t = e.target.closest("button, [data-edit], [data-bedit], [data-more], [data-close]"); if (!t || t.disabled) return;
     if (t.dataset.go) return go(t.dataset.go);
     if (t.hasAttribute("data-close")) return closeSheet();
     if (t.dataset.edit) return editSheet(t.dataset.edit);
     if (t.hasAttribute("data-more")) return t.classList.toggle("open");
     if (t.id === "newBtn") return newSheet();
+    if (t.id === "bolBtn") return go("bolim");
+    if (t.dataset.rang) return t.classList.toggle("on");
+    if (t.dataset.bedit) return bolimSheet(+t.dataset.bedit);
+    if (t.id === "bAddRoot") return bolimSheet(null, null);
+    if (t.dataset.bnew) return bolimSheet(null, +t.dataset.bnew);
+    if (t.id === "b_save") return bolimSave(t);
+    if (t.id === "b_del") {
+      if (!(await confirmBox("Bo'lim o'chirilsinmi? Ichidagi mahsulotlar yuqoridagi bo'limga o'tadi."))) return;
+      try { const d = await api(`/bolim/${t.dataset.bid}/ochir`, {json: {}}); closeSheet(); toast(`O'chirildi ✓ (${d.kochdi} ta mahsulot ko'chdi)`); loadBolimlar(); loadProducts(); }
+      catch (er) { toast(er.message); } return;
+    }
+    if (t.dataset.bmv) { try { await api(`/bolim/${t.dataset.bmv}/sur`, {json: {d: +t.dataset.d}}); loadBolimlar(); } catch (er) { toast(er.message); } return; }
+    if (t.dataset.ai !== undefined) {
+      const all = t.dataset.ai === "1";
+      if (all && !(await confirmBox("AI hamma mahsulotni qaytadan ajratadi: qo'lda tanlangan bo'limlar ham almashadi. Davom etilsinmi?"))) return;
+      try { const d = await api("/bolimlar/ai", {json: {hammasi: all}}); renderBolimlar(d.ai); toast("AI ishni boshladi"); } catch (er) { toast(er.message); } return;
+    }
+    if (t.id === "e_ai") {
+      t.disabled = true; t.innerHTML = LI("hourglass") + "AI rasmni ko'ryapti...";
+      try {
+        const d = await api(`/mahsulot/${editingId}/tasnif`, {json: {}});
+        const i = products.findIndex((x) => x.id == editingId); if (i >= 0) products[i] = d.product;
+        editSheet(editingId); toast(`Bo'lim: ${d.product.yol}`); renderProducts();
+      } catch (er) { toast(er.message); t.disabled = false; t.innerHTML = LI("wand-sparkles") + "AI rasmga qarab qayta aniqlasin"; }
+      return;
+    }
     if (t.id === "e_save") return saveProduct();
     if (t.id === "e_del") { if (await confirmBox("Mahsulot katalogdan olib tashlansinmi?")) { try { await api(`/mahsulot/${editingId}/ochir`, {json: {}}); closeSheet(); toast("Olib tashlandi"); loadProducts(); } catch (er) { toast(er.message); } } return; }
     if (t.dataset.rot) { try { await api(`/mahsulot/${editingId}/bur`, {json: {deg: +t.dataset.rot}}); toast("Buryapti..."); await loadProducts(); editSheet(editingId); } catch (er) { toast(er.message); } return; }
     if (t.dataset.photo) return pickFile(async (f) => { const fd = new FormData(); fd.append("rasm", f);
       try { await api(`/mahsulot/${editingId}/rasm`, {form: fd}); toast("Yangi rasm yuklandi, tayyorlanmoqda..."); await loadProducts(); editSheet(editingId); } catch (er) { toast(er.message); } });
     if (t.id === "oRefresh") return loadOrders();
+    if (t.id === "uRefresh") return loadUsers();
+    if (t.id === "uExcel") {
+      t.disabled = true; t.innerHTML = LI("hourglass") + "Tayyorlanmoqda";
+      try {
+        const d = await api("/mijozlar/excel", {json: {viloyat: uvil}});
+        toast(`Excel fayl (${d.soni} ta mijoz) bot chatiga yuborildi ✓`);
+        try { tg.HapticFeedback.notificationOccurred("success"); } catch {}
+      } catch (er) { toast(er.message); }
+      finally { t.disabled = false; t.innerHTML = LI("file-spreadsheet") + "Excel"; }
+      return;
+    }
+    if (t.dataset.uvil !== undefined) { uvil = t.dataset.uvil; return renderUsers(); }
     if (t.dataset.ost) { ostage = t.dataset.ost; document.querySelectorAll("#ochips .chip").forEach((c) => c.classList.toggle("on", c === t)); return renderOrders(); }
     if (t.dataset.davr) { document.querySelectorAll("#rchips .chip").forEach((c) => c.classList.toggle("on", c === t)); return loadReport(t.dataset.davr); }
     if (t.dataset.bf) { bfile = t.dataset.bf; document.querySelectorAll("#bchips .chip").forEach((c) => c.classList.toggle("on", c === t)); $("btext").value = bfiles[bfile] || ""; return; }
     if (t.id === "bsave") { try { await api("/bilim", {json: {name: bfile, text: $("btext").value}}); bfiles[bfile] = $("btext").value; toast("Saqlandi ✓ Bot endi yangi ma'lumotni ishlatadi"); } catch (er) { toast(er.message); } return; }
-    if (t.id === "aadd") { try { await api("/adminlar", {json: {user_id: $("aid").value.trim(), name: $("aname").value.trim()}}); $("aid").value = $("aname").value = ""; toast("Admin qo'shildi ✓"); loadAdmins(); } catch (er) { toast(er.message); } return; }
-    if (t.dataset.adel) { if (await confirmBox("Bu odam adminlikdan olinsinmi?")) { try { await api(`/adminlar/${t.dataset.adel}/ochir`, {json: {}}); loadAdmins(); } catch (er) { toast(er.message); } } return; }
+    if (t.dataset.rol) { arol = t.dataset.rol; document.querySelectorAll("#arol button").forEach((b) => b.classList.toggle("on", b === t)); return; }
+    if (t.id === "aadd") { try { await api("/adminlar", {json: {user_id: $("aid").value.trim(), name: $("aname").value.trim(), rol: arol}}); $("aid").value = $("aname").value = ""; toast(arol === "admin" ? "Admin qo'shildi ✓" : "Xodim qo'shildi ✓"); loadAdmins(); } catch (er) { toast(er.message); } return; }
+    if (t.dataset.arol) { const to = t.dataset.to; if (await confirmBox(to === "admin" ? "Bu xodim admin qilinsinmi? U hamma bo'limlarni ko'radi." : "Bu admin xodimga tushirilsinmi?")) { try { await api("/adminlar", {json: {user_id: t.dataset.arol, name: t.dataset.name, rol: to}}); toast("Rol o'zgardi ✓"); loadAdmins(); } catch (er) { toast(er.message); } } return; }
+    if (t.dataset.adel) { if (await confirmBox("Bu odam jamoadan olib tashlansinmi? U panelga kira olmay qoladi.")) { try { await api(`/adminlar/${t.dataset.adel}/ochir`, {json: {}}); loadAdmins(); } catch (er) { toast(er.message); } } return; }
   });
   document.addEventListener("change", async (e) => {
     const s = e.target.closest("[data-stage]"); if (!s) return;
@@ -373,6 +644,7 @@
     catch (er) { toast(er.message); }
   });
   $("pq").addEventListener("input", renderProducts);
+  $("uq").addEventListener("input", renderUsers);
   start();
 })();
 </script>

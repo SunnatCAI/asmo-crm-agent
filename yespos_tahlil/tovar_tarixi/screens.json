@@ -1,0 +1,368 @@
+{
+  "video": "video.mp4",
+  "screens": [
+    {
+      "id": "ekran_002",
+      "time": "00m15s",
+      "screenshot": "frames/ekran_002_t00m15s.png",
+      "name": "Hisobotlar menyusi (app.yespos.uz)",
+      "kind": "oyna",
+      "purpose": "Admin panelga kirilgach bosh oyna; chap menyudan Tovarlar bo'limiga o'tiladi.",
+      "narration_summary": "",
+      "buttons": [
+        {
+          "nom": "Tovarlar",
+          "joyi": "chap menyu",
+          "vazifasi": "Tovarlar menyusini ochadi"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Chapda ko'k menyu (Hisobotlar, Tovarlar, Ombor, Moliya, Xodimlar, Mijozlar, Sozlamalar), tepada yorliqlar, markazda modul kartalari",
+      "opens": [
+        "ekran_003 (Tovarlar)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "app.yespos.uz ga kirish",
+        "Chap menyudan Tovarlar"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (Tovarlar bo'limi, goodsMenu)",
+      "todo": "O'zgartirish kerak emas (MXIK videosida qilingan)."
+    },
+    {
+      "id": "ekran_003",
+      "time": "00m30s",
+      "screenshot": "frames/ekran_003_t00m30s.png",
+      "name": "Tovarlar menyusi",
+      "kind": "oyna",
+      "purpose": "Tovarlar bo'limining kartalari; 'Tovarlar' kartasi ro'yxatni ochadi.",
+      "narration_summary": "",
+      "buttons": [
+        {
+          "nom": "Tovarlar",
+          "joyi": "birinchi karta",
+          "vazifasi": "Tovarlar ro'yxati yorlig'ini ochadi"
+        },
+        {
+          "nom": "Kategoriyalar",
+          "joyi": "2-karta",
+          "vazifasi": "toifalar"
+        },
+        {
+          "nom": "Kilo tovarlar",
+          "joyi": "3-karta",
+          "vazifasi": "kg tovarlar"
+        },
+        {
+          "nom": "Narx yorliq chop etish",
+          "joyi": "4-karta",
+          "vazifasi": "yorliq"
+        },
+        {
+          "nom": "Seriyali tovarlar",
+          "joyi": "5-karta",
+          "vazifasi": "seriyali"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Yorliq 'Tovarlar menyusi', kartalar bir qatorda",
+      "opens": [
+        "ekran_004"
+      ],
+      "hotkeys": [],
+      "workflow": [],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (goodsMenu)",
+      "todo": "O'zgartirish kerak emas."
+    },
+    {
+      "id": "ekran_004",
+      "time": "00m36s",
+      "screenshot": "frames/ekran_004_t00m36s.png",
+      "name": "Tovarlar ro'yxati",
+      "kind": "oyna",
+      "purpose": "Barcha tovarlar jadvali; har qatorda i, $ va soat (tarix) belgilari bor.",
+      "narration_summary": "Kerakli tovarni topish uchun qidiruvga nomini yozish, keyin qator boshidagi soat belgisini bosish kerak.",
+      "buttons": [
+        {
+          "nom": "i",
+          "joyi": "qator boshida",
+          "vazifasi": "tovar ma'lumoti"
+        },
+        {
+          "nom": "$",
+          "joyi": "qator boshida",
+          "vazifasi": "narx"
+        },
+        {
+          "nom": "soat (tarix)",
+          "joyi": "qator boshida, uchinchi",
+          "vazifasi": "Tovar tarixi (harakatlar) yorlig'ini ochadi"
+        },
+        {
+          "nom": "Toifa",
+          "joyi": "tepada o'ngda",
+          "vazifasi": "toifa filtri"
+        },
+        {
+          "nom": "Yaratish",
+          "joyi": "tepada o'ng chekka",
+          "vazifasi": "yangi tovar"
+        },
+        {
+          "nom": "qo'ng'iroq",
+          "joyi": "jadval ustida",
+          "vazifasi": "kam qolganlar"
+        },
+        {
+          "nom": "Ko'rsatish / Yashirish",
+          "joyi": "jadval ustida o'ngda",
+          "vazifasi": "ustunlarni yoqish/o'chirish"
+        }
+      ],
+      "fields": [
+        {
+          "nom": "Qidirish...",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": "nomi/artikul bo'yicha, yozish bilan filtrlaydi"
+        },
+        {
+          "nom": "Filial",
+          "turi": "tanlov",
+          "majburiy": "yo'q",
+          "izoh": "Yespos 1-filial"
+        }
+      ],
+      "tables": [
+        {
+          "nom": "Tovarlar",
+          "ustunlar": [
+            "№ (i, $, tarix)",
+            "belgilash",
+            "Artikul",
+            "Nomi",
+            "Tannarxi",
+            "Marja",
+            "Narxi",
+            "Qoldiq",
+            "Min.qoldiq",
+            "holat",
+            "O'lchov"
+          ],
+          "amallar": [
+            "ma'lumot",
+            "narx",
+            "tarix"
+          ]
+        }
+      ],
+      "layout": "",
+      "opens": [
+        "ekran_011 (soat belgisi)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Qidiruvga 'pep' yozish",
+        "Pepsi qatoridagi soat belgisini bosish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (renderGoodsList: '↺' → openHistory)",
+      "todo": "Bajarildi: '↺' endi 'Tovar tarixi' yorlig'ini ochadi; narx tarixi tovar kartasida qoldi."
+    },
+    {
+      "id": "ekran_009",
+      "time": "01m03s",
+      "screenshot": "frames/ekran_009_t01m03s.png",
+      "name": "Tovarlar ro'yxati: qidiruv natijasi",
+      "kind": "oyna",
+      "purpose": "'pep' bo'yicha bitta tovar qoldi (Pepsi, artikul 10349).",
+      "narration_summary": "",
+      "buttons": [],
+      "fields": [
+        {
+          "nom": "Qidirish",
+          "turi": "qidiruv",
+          "majburiy": "yo'q",
+          "izoh": "yozilgan sari natija toraydi"
+        }
+      ],
+      "tables": [],
+      "layout": "",
+      "opens": [
+        "ekran_011"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "pep yozildi",
+        "bitta qator qoldi"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (goodsSearch)",
+      "todo": "O'zgartirish kerak emas."
+    },
+    {
+      "id": "ekran_011",
+      "time": "01m22s",
+      "screenshot": "frames/ekran_011_t01m22s.png",
+      "name": "Tovar tarixi (product-history)",
+      "kind": "oyna",
+      "purpose": "Bitta tovarning tanlangan davrdagi barcha qoldiq harakatlari: sotuv, hisobdan chiqarish, kirim.",
+      "narration_summary": "Har bir harakatda qaysi hujjat, qachon, qancha edi, qanchaga o'zgardi va qancha qoldi ko'rinadi. Kirim yashil, chiqim qizil rangda.",
+      "buttons": [
+        {
+          "nom": "Sana oralig'i",
+          "joyi": "tepada o'ngda",
+          "vazifasi": "davr tanlash oynasini ochadi"
+        },
+        {
+          "nom": "Ko'rsatish / Yashirish",
+          "joyi": "jadval ustida o'ngda",
+          "vazifasi": "ustunlarni tanlash"
+        },
+        {
+          "nom": "100000 (sahifa hajmi)",
+          "joyi": "pastda chapda",
+          "vazifasi": "bir sahifada nechta qator"
+        },
+        {
+          "nom": "< 1 >",
+          "joyi": "pastda o'ngda",
+          "vazifasi": "sahifalar"
+        }
+      ],
+      "fields": [],
+      "tables": [
+        {
+          "nom": "Harakatlar",
+          "ustunlar": [
+            "№",
+            "Hujjat",
+            "Operatsiya turi",
+            "Filial",
+            "Sana",
+            "Vaqt",
+            "Oldingi",
+            "Miqdori",
+            "Keyin",
+            "Tannarxi",
+            "Narxi"
+          ],
+          "amallar": [
+            "yo'q"
+          ],
+          "izoh": "eskisi tepada; kirim qatori yashil, chiqim qizil; Miqdori '+100'/'- 10' ko'rinishida"
+        }
+      ],
+      "layout": "Tepada 3 ta karta: Tovar (nomi), O'lchov (Dona), Artikul; o'ng yuqorida sana oralig'i; pastda jadval; yangi yorliq sifatida ochiladi",
+      "opens": [
+        "ekran_012 (sana oralig'i)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Jadvalni o'qish",
+        "Sana oralig'ini bosish"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (#goodsHistory, loadGoodsHistory); bot/inventory.py movement_history/_price_at; bot/pos.py ?size=",
+      "todo": "Bajarildi: alohida yorliq, Tovar/Ölçov/Artikul kartalari, 10 ustunli jadval (Filial o'rniga Kassa), kirim yashil, chiqim qizil, eskisi tepada, ustunlarni yashirish. Narx: sotuvda chekdagi narx, boshqasida o'sha kungi chakana narx."
+    },
+    {
+      "id": "ekran_012",
+      "time": "01m33s",
+      "screenshot": "frames/ekran_012_t01m33s.png",
+      "name": "Sana oralig'ini tanlash",
+      "kind": "modal",
+      "purpose": "Tarix qaysi davr uchun ko'rsatilishini tanlash.",
+      "narration_summary": "Tayyor tugmalar bilan tez tanlash yoki taqvimda boshlanish va tugash kunini bosish mumkin.",
+      "buttons": [
+        {
+          "nom": "Bugun",
+          "joyi": "chap ustun",
+          "vazifasi": "bugungi kun"
+        },
+        {
+          "nom": "Kecha",
+          "joyi": "chap ustun",
+          "vazifasi": ""
+        },
+        {
+          "nom": "Shu hafta",
+          "joyi": "chap ustun",
+          "vazifasi": ""
+        },
+        {
+          "nom": "O'tgan hafta",
+          "joyi": "chap ustun",
+          "vazifasi": ""
+        },
+        {
+          "nom": "O'tgan 7 kun",
+          "joyi": "chap ustun",
+          "vazifasi": "ochilganda tanlangan davr"
+        },
+        {
+          "nom": "Shu oy",
+          "joyi": "chap ustun",
+          "vazifasi": ""
+        },
+        {
+          "nom": "< >",
+          "joyi": "taqvim tepasi",
+          "vazifasi": "oyni almashtirish"
+        },
+        {
+          "nom": "Cancel",
+          "joyi": "pastda o'ngda",
+          "vazifasi": "yopish"
+        },
+        {
+          "nom": "OK",
+          "joyi": "pastki o'ng chekka",
+          "vazifasi": "davrni qo'llash"
+        }
+      ],
+      "fields": [],
+      "tables": [],
+      "layout": "Markazda oyna: chapda tayyor davrlar, o'ngda bir oylik taqvim, pastda Cancel/OK",
+      "opens": [
+        "ekran_016 (OK)"
+      ],
+      "hotkeys": [],
+      "workflow": [
+        "Taqvimni orqaga (iyun) o'tkazish",
+        "1-iyunni bosish",
+        "7-iyulni bosish",
+        "OK"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (#histRange)",
+      "todo": "Bajarildi: Bugun, Keça, Şu hafta, Ötgan hafta, Ötgan 7 kun, Şu oy; ochilganda 'Ötgan 7 kun'. Taqvim o'rniga ikkita sana maydoni (brauzerning o'z taqvimi)."
+    },
+    {
+      "id": "ekran_016",
+      "time": "01m54s",
+      "screenshot": "frames/ekran_016_t01m54s.png",
+      "name": "Tovar tarixi: kengaytirilgan davr",
+      "kind": "oyna",
+      "purpose": "1-iyun – 7-iyul davri: eng birinchi harakatdan boshlab ko'rinadi (qoldiq -30 dan boshlangan).",
+      "narration_summary": "Davr kengaytirilganda oldingi harakatlar ham chiqadi; qoldiq manfiyga tushgan joyni ko'rish mumkin.",
+      "buttons": [],
+      "fields": [],
+      "tables": [],
+      "layout": "",
+      "opens": [],
+      "hotkeys": [],
+      "workflow": [
+        "Davr qo'llandi",
+        "Jadval yangilandi"
+      ],
+      "asmo_status": "bor",
+      "asmo_location": "web/pos.html (loadGoodsHistory)",
+      "todo": "Bajarildi (ekran_011 bilan bir xil)."
+    }
+  ]
+}

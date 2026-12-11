@@ -1,5 +1,64 @@
 # AI agent: Telegram bot + Twenty CRM + Claude
 
+## Lokal ASMO kassa
+
+Kassa oynasida «Savdo», «Ombor», «Moliya», «Hisobotlar» va «Sozlamalar» bo‘limlari bor. Savdoda mahsulotlar va joriy chek yonma-yon turadi. Omborda mahsulot qatori ombor tafsilotlarini ochadi. Bo‘limlar orasida o‘tganda ochiq cheklar saqlanadi. **F2** savdo qidiruviga qaytaradi.
+
+«Mijozni tanlash» orqali ism yoki telefon bilan qidiring yoki mijoz ma’lumotini shu chek uchun kiriting. Biriktirilgan mijoz ochiq va qoralama cheklarda saqlanadi. Naqd, karta yoki bo‘lib to‘lashdan keyin mijoz sotuv tarixida ko‘rinadi. Nasiyada mijozni biriktirish shart. **F6** naqd va qaytim oynasini ochadi, **F7** qolgan summani kartaga yozadi, **F8** bo‘lib to‘lashni ochadi, **F9** tayyor chekni tasdiqlaydi.
+
+Ubuntu serverda kassa xizmatini ishga tushirish uchun `.env` fayliga kamida 16 belgili `POS_PASSWORD` yozing va `docker compose --profile pos up -d --build pos` buyrug‘ini bajaring. Standart manzil `http://127.0.0.1:8090`. Ikki kassa boshqa kompyuterdan ulanadigan bo‘lsa, xizmatni mahalliy HTTPS manzil orqali oching. Cloudflare tunnelini mavjud agentga yo‘naltirilgan holatda qoldiring.
+
+Kassa va Mini App katalogi jonli qoldiqni bir xil `agent-data` bazasidan oladi. Ushbu versiyada ikkala xizmat bir Ubuntu hostidagi Compose loyihasida ishlaydi. Avval yangi mahsulot kiriting yoki eski mahsulot uchun `Ombor / QR` orqali kirim yozing.
+
+**Internet yoki server uzilsa.** Server uyda, do'kon boshqa joyda bo'lgani uchun kassa oflayn ishlashga moslangan. Kassa sahifasi katalogni (narx va qoldiq bilan) brauzerda saqlaydi. Aloqa yo'qligida tepada qizil yozuv chiqadi, sotuv to'xtamaydi: chek navbatga yoziladi va aloqa tiklanishi bilan o'zi serverga yuboriladi (bir chek ikki marta yozilmaydi). Oflayn sotuv server tomonidan **rad etilmaydi**: haqiqiy sotilgan vaqti bilan yoziladi, narx o'zgargan yoki qoldiq yetmagan bo'lsa «ziddiyat» sifatida belgilanadi va kunlik hisobotda ko'rsatiladi (qoldiq manfiy bo'lmaydi, sanoq bilan to'g'rilanadi). Sahifa internetsiz qayta ochilishi uchun kassa HTTPS orqali ochilishi kerak (masalan `tailscale serve --bg --https=8443 http://127.0.0.1:8090`), shunda brauzer sahifani o'zida saqlab qo'yadi. Kassa kompyuteri va routerni UPS'ga ulang.
+
+**Kassalar.** Boshida `Kassa 1` va `Kassa 2` bor. «Kassalar» tugmasi (faqat bosh parol `POS_PASSWORD` bilan kirganda) yangi kassa qo'shish, nomini o'zgartirish, o'chirish va har kassaga alohida parol berish imkonini beradi. Kassa paroli bilan kirgan kassir faqat o'z kassasidan sota oladi, kassa qo'sha olmaydi. Bosh parol admin uchun.
+
+**Xodimlar.** Bosh parol bilan kirib «Xodimlar» oynasidan ism, login, kassa, kamida 6 belgili PIN yoki parol, maksimal chegirma foizi va qaytarish ruxsatini belgilang. Kassir kirishda o‘z kassasi, login va PIN’ini yozadi. Birinchi xodim biriktirilgach shu kassa xodim hisobi yoki bosh parol bilan ochiladi. Kassirning chegirma limiti qator va butun chek chegirmalarining yig‘indisiga qo‘llanadi. Chek, qaytarish, smena va bekor qilingan chek yozuvlarida xodim saqlanadi. Xodim hisobi bilan kirish va yangi sotuv uchun kassa serveriga ulanish kerak. Aloqa tasdiqlash paytida uzilsa, aynan o‘sha sotuv kassirning navbatida qoladi.
+
+**Kirim tannarxi.** Kirimda (va yangi mahsulotda) «Tannarx» maydoniga bir donaning kelish narxini yozing. Tizim o'rtacha tannarxni hisoblaydi va hisobotda foydani ko'rsatadi. Tannarx yozilmagan tovarlar foydaga qo'shilmaydi, hisobotda alohida ko'rsatiladi.
+
+Kassada qabul qilingan summalarni Click, Payme, Plastik karta va Naqd maydonlarida taqsimlang. Yig‘indi savatga teng bo‘lganda «To‘landi» tugmasi ochiladi. Server sotuvni saqlagach, ichki savdo cheki brauzerda chop etishga ochiladi. To‘lovlar terminal yoki provayderda bajariladi va bu oynaga kassir tomonidan qayd etiladi. Fiskal chek uchun fiskal qurilma yoki xizmat alohida integratsiya qilinadi.
+
+Sotuvlar tarixida kassani tanlab, saqlangan chekni ochish va qayta chiqarish mumkin. Tovar qaytarilganda miqdorni va qaytarilgan to‘lov usullarini yozing. Sotishga yaroqli tovar uchun «Omborga» katagini belgilang.
+
+«Ombor / QR» ichida fakt qoldig‘ini sanab kiritish, sababini yozish va ombor harakatlarini ko‘rish mumkin. Sanoq vaqtida kirim, sotuv yoki qaytarish bo‘lsa, tizim qoldiqni qayta tekshirishni so‘raydi. «Minimal sotuv qoldig‘i» berilgan mahsulotlarda ro‘yxat orqali kam qolganlarni ko‘ring.
+
+**Ombor hujjatlari.** «Ombor → Inventarizatsiya»da bir nechta mahsulot uchun sanoq, hisobdan chiqim yoki tannarxni qayta baholash hujjati ochiladi. «Ta’minotchilar»da kirim va qaytarish qoralama bo‘lib saqlanadi. Ro‘yxatdan «Tasdiqlash» bosilganda hujjatning barcha qatorlari birgalikda qo‘llanadi. Sanoqda bo‘sh fakt maydoni sanalmaganini, `0` esa tovar topilmaganini bildiradi. Tasdiqlangan sanoq, chiqim va qayta baholash hujjatlarini CSV formatida yuklash mumkin.
+
+Mahsulot tafsilotlarida ombor tarixini sana va amal turi bo‘yicha filtrlash mumkin. «Hisobotlar → Tahlil → Sana bo‘yicha qoldiq» saqlangan tarixiy narx va tannarxdan foydalanadi. Tannarx yozuvi mavjud bo‘lmagan eski sanalarda hisobot yetishmayotgan ma’lumotni ko‘rsatadi. Ombor ro‘yxatida mahsulotlarni belgilab toifasini birgalikda yangilash mumkin. Narx yorlig‘i o‘lchami va tarkibidan tuzilgan andozalar shu brauzerda kassa bo‘yicha saqlanadi.
+
+«Hisobot» har kassadagi va barcha kassalardagi jami sotuv, qaytarish va sof tushumni to‘lov usuli bo‘yicha ko‘rsatadi. Sana Toshkent vaqti bilan server tasdiqlagan vaqtga asoslanadi. Sanasi yo‘q eski cheklar sotuvlar tarixida saqlanadi.
+
+### Kunlik hisobot (Excel + PDF)
+
+Har kuni `HISOBOT_VAQT` da (standart `22:00`, Toshkent vaqti) bot `HISOBOT_IDLAR` dagi Telegram ID'larga (vergul bilan bir nechta) o'sha kunning Excel va PDF hisobotini yuboradi: jami savdo, kassalar va to'lov usullari bo'yicha, foyda, sotilgan tovarlar, kirimlar (tannarx bilan), sanoqlar, Telegram buyurtmalari, admin o'zgarishlari, oflayn ziddiyatlar va kam qolgan tovarlar. Server o'chib qolib vaqt o'tib ketgan bo'lsa, yonganidan keyin yuboradi. Istalgan kun hisobotini fayl qilib olish: `docker compose exec agent python -m bot.kunlik 2026-12-07` (fayllar baza yonida, `/data/kunlik-2026-12-07.xlsx` va `.pdf` bo‘lib yoziladi). ID'ni bilish uchun botga @userinfobot orqali o'z ID'ingizni oling va `.env` ga yozing:
+
+```
+HISOBOT_IDLAR=123456789,987654321
+HISOBOT_VAQT=22:00
+```
+
+### Kommentariyada qoldiq
+
+Postga mahsulot raqamini yozing: `№041`, `№042` (yoki `#41`). Bitta videoda 5 ta mahsulot bo'lsa, 5 ta raqamni yozing. O'lchamlari har xil bo'lsa (masalan archa 1.5 m va 1.8 m), har o'lcham katalogda alohida mahsulot va alohida raqam bo'lsin. Kimdir kommentariyada «bormi?» desa, AI shu raqamlardagi qoldiqni aytadi («4 dona qoldi» / «tugagan»), **narxini kommentariyada aytmaydi**, narxni direktga yo'naltiradi.
+
+### BTS narxini sozlash
+
+Kassadagi «BTS narxi» savatdagi tovar vazni, qadoq va kiritilgan hajmiy vazn asosida sozlangan tarifni tanlaydi. Tarif fayli bazaning yonida `bts-tariffs.json` nomi bilan turadi. Compose ichida standart manzil `/data/bts-tariffs.json`. Mahalliy Windows sinovida u `data/local-demo/bts-tariffs.json` bo‘ladi. Quyidagi shakldagi narx va vazn faqat misol. Ishlatishdan oldin o‘zingiz tasdiqlagan BTS tariflarini kiriting.
+
+```json
+{
+  "origin": "1027",
+  "points": [{"code": "1003", "name": "OLMALIQ", "address": "Furqat ko‘chasi, 3-30"}],
+  "rates": [{"origin": "1027", "destination": "1003", "up_to_g": 1000, "price": 20000}]
+}
+```
+
+BTS narxi hisobi uchun har mahsulotning vazni grammlarda saqlangan bo‘lishi kerak. Tizim vaznga mos tarif topa olmasa, operatorga xabar beradi. «BTS narxi» hisob-kitob oynasi orqali jo‘natma rasmiylashtirilmaydi. [BTS punktlari](https://bts.uz/uz/nashi-ofisi) · [Tarif kartalari](https://bts.uz/uz/dokumenty)
+
+Telegram buyurtmasida ombor qoldig‘i yuritiladigan tovar `SHOP_HOLD_MINUTES` daqiqaga (standart 60) band bo‘ladi. Band faol bo‘lsa, ikki kassa ham shu tovarni sotuvga ochiq qoldiqdan chiqarib hisoblaydi. Mini App admin panelidagi `Bekor qilindi` bandni bo‘shatadi, `Topshirildi` ombor chiqimini yozadi. Muddati o‘tgan band avtomatik bo‘shaydi.
+
 ## Nima qiladi
 - **Mijozlarga javob beradi:** botga yozilgan xabarlarga, Telegram Business ulangan bo'lsa shaxsiy akkauntga kelgan xabarlarga ham.
 - **CRM'ga yozadi:** mijoz kartasi, bog'cha/tashkilot va "Yangi so'rov" bosqichidagi buyurtma.
@@ -9,6 +68,11 @@
 - **Haftalik hisobot:** har dushanba 09:00 da xodimlar guruhiga yuboriladi.
 - **Bilim bazasi:** `bilim/` papkasidagi fayllar. O'zgartirsangiz, bot qayta ishga tushirmasdan yangi ma'lumotni ishlatadi.
 - **Narxi kiritilmagan mahsulot:** AI rasmini yuboradi, narxni o'ylab topmaydi, "narxini menejer aytadi" deydi. Shu paytning o'zida xodimlar guruhiga "🙋 Xodim kerak (NARX_NOMALUM)" xabari ketadi.
+
+## Ilovada ro'yxatdan o'tish
+- Ilovani birinchi marta ochgan mijoz avval ro'yxatdan o'tadi: ism, familiya, telefon, keyin **viloyat → shahar/tuman → mahalla** ro'yxatdan tanlanadi. Ro'yxatdan o'tmagan buyurtma bera olmaydi.
+- Ma'lumot bot bazasiga (`users` jadvali) va CRM'dagi mijoz kartasiga yoziladi: manzil kartaning **City** maydonida. Yangi mijoz haqida xodimlar guruhiga xabar keladi. Buyurtmalarda ham manzil ko'rsatiladi.
+- Hududlar ro'yxati: `web/hudud.json` (14 viloyat, 205 shahar/tuman, 9 458 mahalla, lotin va kirill). Manba: [pdlpad/SOATO](https://github.com/pdlpad/SOATO), litsenziya CC BY 4.0. Lotincha nomlar kirilldan avtomatik o'girilgan. Yangilash: `setup/hudud_qur.py` boshidagi buyruq.
 
 ## Server (2026-12-04 dan)
 Hamma narsa uy serverida ishlaydi, kompyuterni yoqib qo'yish shart emas.
@@ -26,8 +90,13 @@ Hamma narsa uy serverida ishlaydi, kompyuterni yoqib qo'yish shart emas.
 - **Svet o'chib yonsa:** server o'zi yonadi va hamma xizmatlar o'zi ishga tushadi. CRM 2–3 daqiqada ochiladi.
 - **Kodni o'zgartirgandan keyin:** asl kod `D:\CRM AI Agent\agent` da turadi. O'zgartirilgan fayllarni serverga ko'chirib, qayta build qilinadi:
   ```powershell
-  cd "D:\CRM AI Agent"; tar --exclude=__pycache__ -cf - agent/bot agent/web | ssh asmo@192.168.100.12 "cd ~/asmo && tar -xf - && cd agent && docker compose up -d --build agent"
+  cd "D:\CRM AI Agent"; tar --exclude=__pycache__ -cf - agent/bot agent/web agent/Dockerfile agent/requirements.txt agent/README.md | ssh asmo@192.168.100.12 "cd ~/asmo && tar -xf - && cd agent && docker compose up -d --build agent"
   ```
+  Ko'chirishdan oldin bazaning zaxirasini oling (zaxiralar `~/asmo/zaxira/` da):
+  ```powershell
+  ssh asmo@192.168.100.12 'cd ~/asmo/agent && docker run --rm --volumes-from $(docker compose ps -q agent) -v ~/asmo/zaxira:/z alpine cp /data/agent.db /z/agent-$(date +%Y%m%d-%H%M).db'
+  ```
+- **Bot tokeni o'zgarsa:** yangi tokenni serverdagi `~/asmo/agent/.env` ning `TELEGRAM_BOT_TOKEN=` qatoriga yozing (`nano ~/asmo/agent/.env`), keyin `cd ~/asmo/agent && docker compose up -d agent`. Bot havolasini (`t.me/...`) hech qayerga yozish shart emas: bot o'z nomini tokendan oladi, «🛍 Do'kon» tugmasini o'zi o'rnatadi. Yangi botni xodimlar guruhiga va kommentariya guruhiga admin qilib qo'shing, BotFather'da Group Privacy'ni o'chiring, Telegram Business'da qayta ulang. Adminlar bazada saqlangani uchun o'chib ketmaydi.
 - **Kompyuterdagi eski nusxa:** `D:\CRM AI Agent` dagi Docker konteynerlari to'xtatilgan va o'zi yonmaydi. Ular faqat zaxira sifatida turibdi. Ikkalasini birga yoqmang, aks holda ikkita bot bir-biriga xalal beradi.
 
 ### CRM'ga kirish (Tailscale)

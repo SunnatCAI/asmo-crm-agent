@@ -1,0 +1,287 @@
+{
+  "video": "video.mp4",
+  "width": 1920,
+  "height": 1080,
+  "duration_s": 250.51,
+  "screens": [
+    {
+      "id": "ekran_001",
+      "time_s": 0.5,
+      "time": "00m00s",
+      "file": "frames/ekran_001_t00m00s.png",
+      "revisits_s": [
+        15.5
+      ]
+    },
+    {
+      "id": "ekran_002",
+      "time_s": 11.5,
+      "time": "00m11s",
+      "file": "frames/ekran_002_t00m11s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_003",
+      "time_s": 23.0,
+      "time": "00m23s",
+      "file": "frames/ekran_003_t00m23s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_004",
+      "time_s": 26.0,
+      "time": "00m26s",
+      "file": "frames/ekran_004_t00m26s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_005",
+      "time_s": 29.0,
+      "time": "00m29s",
+      "file": "frames/ekran_005_t00m29s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_006",
+      "time_s": 30.5,
+      "time": "00m30s",
+      "file": "frames/ekran_006_t00m30s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_007",
+      "time_s": 34.5,
+      "time": "00m34s",
+      "file": "frames/ekran_007_t00m34s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_008",
+      "time_s": 37.5,
+      "time": "00m37s",
+      "file": "frames/ekran_008_t00m37s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_009",
+      "time_s": 41.5,
+      "time": "00m41s",
+      "file": "frames/ekran_009_t00m41s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_010",
+      "time_s": 44.5,
+      "time": "00m44s",
+      "file": "frames/ekran_010_t00m44s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_011",
+      "time_s": 46.0,
+      "time": "00m46s",
+      "file": "frames/ekran_011_t00m46s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_012",
+      "time_s": 51.5,
+      "time": "00m51s",
+      "file": "frames/ekran_012_t00m51s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_013",
+      "time_s": 55.5,
+      "time": "00m55s",
+      "file": "frames/ekran_013_t00m55s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_014",
+      "time_s": 74.5,
+      "time": "01m14s",
+      "file": "frames/ekran_014_t01m14s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_015",
+      "time_s": 81.5,
+      "time": "01m21s",
+      "file": "frames/ekran_015_t01m21s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_016",
+      "time_s": 82.5,
+      "time": "01m22s",
+      "file": "frames/ekran_016_t01m22s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_017",
+      "time_s": 98.0,
+      "time": "01m38s",
+      "file": "frames/ekran_017_t01m38s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_018",
+      "time_s": 100.5,
+      "time": "01m40s",
+      "file": "frames/ekran_018_t01m40s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_019",
+      "time_s": 114.0,
+      "time": "01m54s",
+      "file": "frames/ekran_019_t01m54s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_020",
+      "time_s": 124.0,
+      "time": "02m04s",
+      "file": "frames/ekran_020_t02m04s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_021",
+      "time_s": 125.0,
+      "time": "02m05s",
+      "file": "frames/ekran_021_t02m05s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_022",
+      "time_s": 127.0,
+      "time": "02m07s",
+      "file": "frames/ekran_022_t02m07s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_023",
+      "time_s": 133.0,
+      "time": "02m13s",
+      "file": "frames/ekran_023_t02m13s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_024",
+      "time_s": 137.0,
+      "time": "02m17s",
+      "file": "frames/ekran_024_t02m17s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_025",
+      "time_s": 138.5,
+      "time": "02m18s",
+      "file": "frames/ekran_025_t02m18s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_026",
+      "time_s": 140.0,
+      "time": "02m20s",
+      "file": "frames/ekran_026_t02m20s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_027",
+      "time_s": 144.5,
+      "time": "02m24s",
+      "file": "frames/ekran_027_t02m24s.png",
+      "revisits_s": [
+        166.0
+      ]
+    },
+    {
+      "id": "ekran_028",
+      "time_s": 160.0,
+      "time": "02m40s",
+      "file": "frames/ekran_028_t02m40s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_029",
+      "time_s": 164.0,
+      "time": "02m44s",
+      "file": "frames/ekran_029_t02m44s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_030",
+      "time_s": 170.5,
+      "time": "02m50s",
+      "file": "frames/ekran_030_t02m50s.png",
+      "revisits_s": [
+        174.5
+      ]
+    },
+    {
+      "id": "ekran_031",
+      "time_s": 173.0,
+      "time": "02m53s",
+      "file": "frames/ekran_031_t02m53s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_032",
+      "time_s": 189.5,
+      "time": "03m09s",
+      "file": "frames/ekran_032_t03m09s.png",
+      "revisits_s": [
+        193.5,
+        207.5,
+        215.5,
+        223.0
+      ]
+    },
+    {
+      "id": "ekran_033",
+      "time_s": 192.5,
+      "time": "03m12s",
+      "file": "frames/ekran_033_t03m12s.png",
+      "revisits_s": [
+        214.5
+      ]
+    },
+    {
+      "id": "ekran_034",
+      "time_s": 206.0,
+      "time": "03m26s",
+      "file": "frames/ekran_034_t03m26s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_035",
+      "time_s": 217.5,
+      "time": "03m37s",
+      "file": "frames/ekran_035_t03m37s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_036",
+      "time_s": 229.5,
+      "time": "03m49s",
+      "file": "frames/ekran_036_t03m49s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_037",
+      "time_s": 232.5,
+      "time": "03m52s",
+      "file": "frames/ekran_037_t03m52s.png",
+      "revisits_s": []
+    },
+    {
+      "id": "ekran_038",
+      "time_s": 246.5,
+      "time": "04m06s",
+      "file": "frames/ekran_038_t04m06s.png",
+      "revisits_s": []
+    }
+  ]
+}

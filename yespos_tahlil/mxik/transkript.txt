@@ -1,0 +1,40 @@
+[  0.0-  7.6] Hazurda biz, YesPost tizimada maqsulatlarini mkik, yani ikipu kodini tasnif saalik uz saaytiddan tapep,
+[  7.9-  9.6] unu qoyib alishini korib chikhamizi.
+[ 10.2- 17.2] Demek, birini mucuom biza ap.yespos.us saaytiga uzumizdeng ID, login vah parollarimizdan kirib alamiz.
+[ 17.9- 21.4] Shundan son, chatdomanda jayleshken tavarlar bolamigie kiramiz.
+[ 22.7- 24.9] Uyerdan tavarlar bolamigie kiramiz.
+[ 24.9- 31.0] Shundan son, uzumizgi kere bogan maqsulatini qadrish tukmasini basab.
+[ 31.5- 35.2] Shundan son, maqsulatini štrih kodini skanerimiz arqali uqtib alamiz.
+[ 36.7- 40.2] Uqtikanimizde, mani korupturganimizde maqsulatini tapep alde,
+[ 40.6- 43.2] endi maqsulatini içigi kimatda basib kirbalamiz.
+[ 44.6- 49.9] Shundan son, paski čurganimizde, korishimiz munkunki biza mkik digan jayde,
+[ 49.9- 54.8] Sistema ni oza, avtomatik mkik koddu qob qoygan boladi.
+[ 55.1- 56.5] Bizi onu očarib tashimizde.
+[ 57.3- 59.7] Očarib tashimiz, mani očarib tashadi belgileovalib.
+[ 60.2- 64.6] Ondan kegan, yengi ayni ki ači balamiz.
+[ 65.0- 69.4] Bu nengücumize, yukaridegi plus tukmasini basamiz.
+[ 70.5- 72.5] Mani yengi ayni ačildi.
+[ 72.7- 74.8] Endi korupturganimizde, yanu bu oču atda,
+[ 74.8- 80.1] Ushakabize, tasnif, nukhta saliq, nukhta uzdi biyazamiz.
+[ 80.1- 81.4] Ve enter tukmasini basamiz.
+[ 82.3- 84.8] Shundan son, korupturganizdik, mani ačildi.
+[ 85.0- 87.4] Bu yerdan, naiti digan jayi tali imiz.
+[ 89.3- 94.8] Shundan son, mksulat štrik kodini skandiamiz yardamda uqtamiz.
+[ 96.5- 99.8] Uqtganimizden kegan, qidrish tukmasini basamiz.
+[ 99.8-107.8] Baskanimizde, vazmujna bu iskali bir trubte yashildi, mani shunu ustuge basamiz.
+[110.0-113.5] Baskanimizde, paski čorupkarasi, mani bzade yazilgen,
+[113.7-119.7] kod ikpu db yazilgen san boladi, mani shusonni belgileb kočarib alamiz.
+[122.9-125.2] Shundan son, mishkan on tamanu basamiz,
+[125.2-126.9] ve kapiravet tukmasini basamiz.
+[127.7-132.4] Kočarib aldik, endi qaytab ap.yespoz.usaytigi otamiz.
+[132.4-136.4] Uyerden, baig očiq peşeggen, mkik digan jayimzege,
+[136.8-139.3] hazır ki kočarib agen, sanlaram zanu qoyamiz.
+[140.5-143.0] Mishkan on tamanu basamiz, stakit tukmasini basamiz.
+[143.4-147.3] Baskanimizde, etibar bergengboziz, mkik olčo berligge digan jayide,
+[147.3-150.7] dana, pet, butilke, 1.25 litr digan yazu učiqde.
+[151.1-152.8] Buyerden, shunu tullasiggen boladi,
+[152.8-156.8] yukide, başqa ozumizgi kereli litr tullabasiggen boladi.
+[157.2-160.2] Tullabagangimizden son, saklash tukmasini basamiz.
+[160.2-164.5] Maksoolatimiz saklandi,
+[164.9-167.0] shu tartiqde, mkik kodlarna barma bar,
+[167.5-169.9] harbar maksoolatimizgi kirtip čiqsek boladi.

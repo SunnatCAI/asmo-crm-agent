@@ -1,0 +1,156 @@
+1
+00:00:00,460 --> 00:00:07,459
+As-salamu alaikum, xazırda biz YesPos dastoru də inventarizatsa alişni korib çıqamzi.
+
+2
+00:00:07,459 --> 00:00:15,460
+Buning u chun biz app.yespos.us saitege oz mizin maxuz id, login va parolarimiz minan korib alamiz.
+
+3
+00:00:15,460 --> 00:00:18,460
+Shunda bize də meni koribdurgan izdi ayna payda boladi.
+
+4
+00:00:18,460 --> 00:00:23,460
+Demek maskur ayna ni çat burçegi də jolajkan ombarlı bolimi gikramiz.
+
+5
+00:00:23,460 --> 00:00:28,780
+U yerdan yukardagi inventarizatsa bolimi gikramiz.
+
+6
+00:00:31,339 --> 00:00:35,340
+Shundan son on yukarı burçegi də jolajkan yaratış tubimasını basağmiz.
+
+7
+00:00:37,750 --> 00:00:39,750
+Shundan son filialini tallab alaqmiz.
+
+8
+00:00:42,479 --> 00:00:48,479
+Narkhturi digen caiyun deyir, Strelkan'ı, Boskan'ımız də bize de YesPos print filial çıqattı.
+
+9
+00:00:48,479 --> 00:00:51,479
+Sizi de bolsa ruz niçin etsena digen yazı u çıqşımünkü.
+
+10
+00:00:51,479 --> 00:00:53,479
+Siz şu ruz niçin etsena'ni tallab alasiniz.
+
+11
+00:00:54,479 --> 00:00:59,479
+Və esletmalar digen caiyugi bugün bize kaysı bolimini inventarizatsa də od gızağmiz.
+
+12
+00:00:59,479 --> 00:01:04,480
+Məsala içimlikli bolimini, şirillikli bolimini, yoki bərçə magazinini yaz balağmiz.
+
+13
+00:01:04,480 --> 00:01:08,480
+Müsal tariqasitə mə içimlikli bolimini inventarizatsa də od gızağmiz.
+
+14
+00:01:08,480 --> 00:01:10,480
+İçimliklardır bi yazama.
+
+15
+00:01:11,480 --> 00:01:13,480
+Və səqla çıqmasını basama.
+
+16
+00:01:14,480 --> 00:01:18,480
+Endelik də məsulatlarını bir-mə-bir inventarizatsa də od gızağmiz.
+
+17
+00:01:18,480 --> 00:01:21,480
+Bunun üçün yukardagi qıdır çıqmasını basağmiz.
+
+18
+00:01:21,480 --> 00:01:25,480
+Və u yerdan içimliklardır bolimi digi məsulatlarımıza
+
+19
+00:01:25,480 --> 00:01:30,480
+Bir-mə-bir çitrix kodunu okutub, yoki də namını yazıb qıdırıb tab balağmiz.
+
+20
+00:01:30,480 --> 00:01:35,480
+Müsala içimlikli bolimi məsulatı çitrix kodunu skenerdə titkılıb okutusiz bi adı çıxadı.
+
+21
+00:01:35,480 --> 00:01:39,480
+Yoki də koka kola də bi yazsik məni çıxadı ozı.
+
+22
+00:01:39,480 --> 00:01:41,480
+Üstügü basağmiz.
+
+23
+00:01:41,480 --> 00:01:46,480
+Demeyin, koka kola məsulatı dastur dəgə məqdarı biz də 53 də korsadu attı.
+
+24
+00:01:46,480 --> 00:01:52,480
+Ləlken fakti çiski hakikatte sənap çıxsi biz də 52 də çıqvattı.
+
+25
+00:01:52,480 --> 00:01:54,480
+Demeyin, 52 tane yaz balağmiz.
+
+26
+00:01:55,480 --> 00:01:58,480
+Endelik də bizdə dastur miz farqı, minus bitti.
+
+27
+00:01:58,480 --> 00:02:01,480
+Yəni tor yarın bi isim zarargı sunmaqsul avattı.
+
+28
+00:02:01,480 --> 00:02:05,480
+Demeyin, kengi məsulatımız dinay məsulatı bosun.
+
+29
+00:02:05,480 --> 00:02:09,479
+Dinay məsulatımıza 40 də bizdə dastur də korsadu vattı.
+
+30
+00:02:09,479 --> 00:02:14,479
+Ləlken sənap çıqqanımız də 40 də çıqvattı dinay məsulatımız.
+
+31
+00:02:14,479 --> 00:02:22,430
+Kengi məsulatımıza 30 də korsadu vattı bizdə.
+
+32
+00:02:22,430 --> 00:02:25,430
+Demeyin, sənap çıqqanımız də 30 də.
+
+33
+00:02:26,349 --> 00:02:30,669
+Kengi məsulatı qoquecdədir.
+
+34
+00:02:30,669 --> 00:02:34,669
+Də kengu məssulata incident MUAAflı xüccətiçə liner dib shack.
+
+35
+00:02:34,669 --> 00:02:39,430
+Kengi bir el t accessed to sənap çuqk occuprome miz.
+
+36
+00:02:39,430 --> 00:02:46,430
+Kengi bir el t accessed to oller t沙 sık sık correctly established job.
+
+37
+00:02:46,430 --> 00:02:48,430
+Kengi differences.
+
+38
+00:02:48,430 --> 00:02:49,430
+Kork çıktı.
+
+39
+00:02:49,430 --> 00:02:50,430
+X 킀션.
+
