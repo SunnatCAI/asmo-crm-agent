@@ -343,10 +343,13 @@ async def on_shop_order(user: dict, lines: list[OrderLine], form: dict) -> str:
     until = form["reserved_until"]
     hold_line = ("\n📦 Band muddati: " + datetime.fromtimestamp(until, ZoneInfo(cfg.timezone)).strftime("%d.%m %H:%M")
                  if until else "")
-    await notify_staff(ctx, f"🛍 Ilovadan buyurtma №{order_no}",
-                       f"{text}\n\n💰 {sum_line}\n📞 {form['ism']}, +998{form['telefon']}"
-                       + (f"\n📍 {form['hudud']}" if form.get("hudud") else "") + f"\n🚚 {olish}{hold_line}"
-                       + (f"\n💬 {form['izoh']}" if form["izoh"] else "") + f"\nCRM ID: {opp['id']}")
+    try:
+        await notify_staff(ctx, f"🛍 Ilovadan buyurtma №{order_no}",
+                           f"{text}\n\n💰 {sum_line}\n📞 {form['ism']}, +998{form['telefon']}"
+                           + (f"\n📍 {form['hudud']}" if form.get("hudud") else "") + f"\n🚚 {olish}{hold_line}"
+                           + (f"\n💬 {form['izoh']}" if form["izoh"] else "") + f"\nCRM ID: {opp['id']}")
+    except Exception:
+        log.warning("Buyurtma %s: xodimlarga Telegram xabari yuborilmadi", opp["id"], exc_info=True)
     try:
         await bot.send_message(uid, f"✅ Buyurtmangiz qabul qilindi (№{order_no})\n\n{text}\n\n💰 {sum_line}\n🚚 {olish}{hold_line}\n\n"
                                     "Menejerimiz tez orada siz bilan bog'lanib, buyurtmani tasdiqlaydi 😊")
